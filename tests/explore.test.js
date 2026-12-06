@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {direction,blocked,move,nearest,turn} from '../src/explore/controller.js';
+import {BOXES,PLACES,SPAWN,LIMIT,BUILDINGS} from '../src/explore/village.js';
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-9);
+test('camera relative movement and normalized diagonals',()=>{let d=direction(1,0,0);close(d.x,0);close(d.z,-1);d=direction(1,0,Math.PI/2);close(d.x,-1);close(d.z,0);d=direction(1,1,0);close(Math.hypot(d.x,d.z),1);});
+test('spawn and points of interest are reachable on foot',()=>{assert.equal(blocked(SPAWN.x,SPAWN.z,BOXES),false);for(const p of PLACES)assert.equal(blocked(p.x,p.z,BOXES),false);for(const b of BUILDINGS)assert.ok(blocked(b.x,b.z,BOXES));});
+test('movement slides along walls without entering or leaving bounds',()=>{const wall=[{minX:1,maxX:2,minZ:-2,maxZ:2}];let p={x:0,z:0};for(let i=0;i<20;i++)p=move(p,direction(0,1,0),8,.1,wall);assert.ok(p.x<=.58+1e-9);const q=move(p,direction(-1,1,0),4,.1,wall);assert.ok(q.z>p.z);assert.equal(blocked(q.x,q.z,wall),false);p=move({x:LIMIT-.5,z:0},{x:1,z:0},8,.1,[],.42,LIMIT);assert.ok(p.x<=LIMIT-.42);});
+test('interactions require proximity',()=>{assert.equal(nearest(SPAWN,PLACES),null);assert.equal(nearest({x:PLACES[0].x,z:PLACES[0].z},PLACES).id,'inn');});
+test('turn follows shortest angular path',()=>{assert.ok(turn(3.1,-3.1,.1)>3.1);});

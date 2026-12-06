@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
-      - run: node --check src/main.js
+      - run: find src -name '*.js' -exec node --check {} \;
       - name: Publish version
         env:
           GH_TOKEN: ${{ github.token }}

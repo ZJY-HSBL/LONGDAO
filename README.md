@@ -1,33 +1,34 @@
 <p align="center"><img src="assets/logo.svg" width="96" alt="LONGDAO"></p>
 <h1 align="center">LONGDAO · 龍纛</h1>
-<p align="center">历史为基，天命由人。<br>Browser-native historical warfare sandbox · 960–1279</p>
+<p align="center">宋代社会背景下的开放世界战争角色扮演沙盒<br>Browser-native medieval Chinese action RPG sandbox</p>
 <p align="center"><a href="https://github.com/ZJY-HSBL/LONGDAO/releases">Releases</a> · <a href="CHANGELOG.md">开发日志</a> · <a href="docs/ROADMAP.md">路线图</a></p>
 
-## 当前版本：v0.1.0 — 陈桥天命（原型）
+## v0.2.0 — 青溪初行
 
-以两宋及同期政权为背景的独立历史沙盒项目。首版是二维 SVG 战略原型，不是已完成的三维战斗游戏。
+LONGDAO 以骑马与砍杀式角色扮演、军队成长和即时战斗为目标。宋代提供社会、美术、装备与文化背景，而非强制复现 960–1279 年历史或以国家治理为核心。
 
-- 960 年建隆开局：12 个政权/地方势力、20 座城镇、27 条道路。
-- Dijkstra 路径规划、时间控制、行军、军粮消耗、募兵、差事及简单粮价变化。
-- 本地存档、JSON 导入导出、移动端响应式布局。
-- HTML / CSS / 原生 JavaScript；无后端、无第三方运行依赖。
+当前入口为三维架空小镇青溪镇：可操控低多边形角色、第三人称镜头、步行/奔跑、碰撞滑动、接近交互点、触屏方向键。旧版战略地图独立保留于 campaign.html。场景为原创程序化几何原型，非严格历史复原；交互目前只显示说明，不包含实际交易、招募、骑乘或战斗。
 
-## 本地运行
-
-使用任意静态 HTTP 服务器打开仓库根目录（ES Modules 不支持直接双击 HTML 的所有浏览器）。例如使用 Node.js：
+## 运行
 
 ```sh
 npx --yes serve .
 ```
 
-也可使用 VS Code Live Server。测试：`npm test`（Node.js 22+，无须安装依赖）。
+打开服务器根地址。默认从 jsDelivr 加载固定版本 Three.js 0.160.1，须支持 WebGL 且可联网。若要离线运行，先安装依赖，再启动静态服务器，访问 `/?local=1`：
+
+```sh
+npm install
+npx --yes serve .
+```
+
+WASD/方向键移动、Shift 奔跑、拖动场景调整视角、E 交互，触屏使用屏幕按钮。纯 HTML/CSS/JS，无需后端。Node.js 22+ 运行 `npm test`（纯逻辑测试无需安装依赖）。
 
 ## 架构
 
-`src/scenario.js` 历史开局数据 · `src/world.js` 纯逻辑状态与演算 · `src/main.js` UI 与地图 · `styles/game.css` 视觉系统 · `tests/` 自动化测试。
+- `src/explore/`：三维探索控制器、场景几何、虚构城镇数据、渲染和输入。
+- `src/world.js` / `src/scenario.js` / `src/main.js`：保留的战略原型逻辑。
+- `tests/`：移动、碰撞、交互及既有战略逻辑测试。
+- `docs/releases/`：版本说明。每次更新 VERSION、CHANGELOG、Release Notes；Actions 测试成功后自动发布预发行版。
 
-历史参考：[北宋统一战争](https://www.gjzc.cn/content/61b4521a4d0d1)。城镇坐标、道路、起始日、经济及军队数值均为玩法示意，不代表史实疆界、精确地理或真实物价；当前日期使用公历推演而非宋代历法。未加入即时战斗、动态领土、外交及家族系统。
-
-## 版本管理
-
-每个可测试版本更新 VERSION、CHANGELOG 和对应 release notes；GitHub Actions 在 main 的 VERSION 变更时先执行测试，再创建不可重复覆盖的同名 GitHub Release（当前为预发行版）。若自动发布未运行，请从 Releases 页面以该版本提交创建标签并发布。开发日志见 [CHANGELOG](CHANGELOG.md)。
+旧版战略图的年代、道路、坐标及经济数值仍为玩法示意，不作为新版叙事设定。三维场景与旧版存档目前不互通。
