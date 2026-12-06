@@ -11,10 +11,13 @@ shutil.copyfile(root/"native/ui/atlas.gd",dest/"atlas.gd")
 shutil.copyfile(root/"native/export_presets.cfg",dest/"export_presets.cfg")
 assets=dest/"assets"
 assets.mkdir()
-for name in ["CesiumMan","Horse","Sword","Shield_Round","KnightCharacter","CommonTree_1"]:
+for name in ["Horse","Sword","Shield_Round","KnightCharacter","CommonTree_1"]:
     shutil.copyfile(root/"lab/assets"/(name+".glb"),assets/(name+".bin"))
-for p in (root/"lab/assets").glob("*.jpg"):
-    shutil.copyfile(p,assets/(p.name+".bin"))
+for material in ("park_dirt","rock_wall_02","brown_planks_07","withered_grass"):
+    for channel in ("diff","nor_gl","rough"):
+        p=root/"lab/assets"/f"{material}_{channel}.jpg"
+        assert p.is_file() and p.stat().st_size>0, str(p)
+        shutil.copyfile(p,assets/(p.name+".bin"))
 shutil.copyfile(root/"assets/logo.svg",assets/"logo.svg")
 # Raw GLB payloads are explicitly included in the export; use FileAccess so PCK-backed
 # assets are read without relying on the editor's GLB import remapping.
