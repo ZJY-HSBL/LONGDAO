@@ -1,6 +1,6 @@
 # 首次生产部署（Ubuntu + Nginx）
 
-游戏部署到现有 HTTPS 站点的 /longdao/ 子路径，不覆盖主站。先确认已有证书、DNS、Nginx 和站点配置。SSH 端口 22。服务器地址、私钥均不要提交到公开仓库。下面 HOST 替换为实际地址。
+游戏部署到独立子域名的 HTTPS 根路径，不覆盖现有站点。先将专用子域名的 A 记录解析至服务器，确认 DNS 生效。SSH 端口 22。服务器地址、私钥均不要提交到公开仓库。下面 HOST 替换为实际地址。
 
 ## 1. Ubuntu 管理员执行
 
@@ -28,25 +28,16 @@ sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
 ```
 在本地执行 `ssh-keyscan -t ed25519 HOST > ~/.ssh/longdao_known_hosts`，再执行 `ssh-keygen -lf ~/.ssh/longdao_known_hosts`，比对一致后才配置该文件。
 
-## 3. Nginx
+## 3. 独立 Nginx 站点及 HTTPS
 
-将以下 location 段加入**已有域名的 HTTPS server 块**，不要覆盖整份配置，不要新增冲突的 server。检查现有访问控制与安全配置是否允许公开游戏资源。
+使用 [HTTP 示例](../deploy/nginx/http.conf.example) 和 [HTTPS 示例](../deploy/nginx/https.conf.example)，将 GAME_HOST 全部替换为游戏子域名。使用独立配置文件，不修改其他业务。
 
-```nginx
-location = /longdao { return 301 /longdao/; }
-location ^~ /longdao/ {
-    alias /var/www/longdao/current/;
-    index index.html;
-    autoindex off;
-    add_header Cache-Control "no-cache" always;
-}
-```
-
-```sh
-sudo nginx -t && sudo systemctl reload nginx
-```
-
-首次部署前 current 不存在，游戏路径返回 404 属正常。确保已有 HTTPS 正常，安全组/防火墙允许 SSH 与 HTTPS；不要关闭防火墙或放宽整机权限。
+1. 确认域名 A 记录正确、无指向其他服务器的 AAAA 记录；安全组和防火墙允许 TCP 80/443。
+2. 管理员创建独立 ACME webroot：`sudo install -d -m 755 /var/www/longdao-acme/.well-known/acme-challenge`。
+3. 将替换后的 HTTP 配置保存至 /etc/nginx/sites-available/longdao-http.conf，创建 sites-enabled 对应软链接，执行 `sudo nginx -t && sudo systemctl reload nginx`。
+4. 使用 `sudo certbot certonly --webroot -w /var/www/longdao-acme -d GAME_HOST` 申请该域名专用证书；检查 certbot certificates 中的实际证书路径。
+5. 将替换后的 HTTPS 配置保存至 /etc/nginx/sites-available/longdao-https.conf，创建 sites-enabled 对应软链接，执行配置检查和 reload。保留 HTTP challenge 路径用于续期。配置证书续期后的 Nginx reload（可使用 Certbot deploy hook）。
+6. 首次部署前 current 不存在，根路径返回 404 属正常；确保 TLS 握手通过。不要关闭防火墙，也不要修改已有业务的 Nginx 配置。
 
 ## 4. GitHub 仓库 Settings > Secrets and variables > Actions
 
@@ -57,14 +48,14 @@ Repository secrets:
 - LONGDAO_SSH_KNOWN_HOSTS：校验过的 known_hosts 文件全文
 
 Repository variables:
-- LONGDAO_PUBLIC_URL：实际 HTTPS 域名 + /longdao/（保留末尾斜线）
+- LONGDAO_PUBLIC_URL：独立游戏子域名的 HTTPS 根地址（保留末尾斜线）
 - LONGDAO_DEPLOY_ENABLED：true（所有前置条件完成之后才启用）
 
 Actions > Test, release and deploy > Run workflow > main。未启用变量时只测试和发布，不访问服务器。
 
 ## 5. 核验与回滚
 
-CI 将打包站点和固定版本 Three.js，创建 GitHub Release，部署相同提交的产物。服务端使用锁和独立版本目录，原子切换 current。通过公网 HTTPS 比对 version.json、index.html 和关键 JS 的响应字节；失败自动恢复先前链接。保留版本目录及旧 Releases。检查 Actions 中 deploy 作业与 /longdao/version.json；HTTP 验证不等于浏览器 WebGL 端到端验收。
+CI 将打包站点和固定版本 Three.js，创建 GitHub Release，部署相同提交的产物。服务端使用锁和独立版本目录，原子切换 current。通过公网 HTTPS 比对 version.json、index.html 和关键 JS 的响应字节；失败自动恢复先前链接。保留版本目录及旧 Releases。检查 Actions 中 deploy 作业与 /version.json；HTTP 验证不等于浏览器 WebGL 端到端验收。
 
 如需手动回滚，管理员先确认目标版本目录已存在，再在无部署作业运行时以部署账户执行：
 ```sh

@@ -84,7 +84,7 @@ jobs:
           set -euo pipefail
           : "${SSH_HOST:?missing host}" "${SSH_USER:?missing user}" "${SSH_KEY:?missing key}" "${SSH_KNOWN_HOSTS:?missing pinned host key}"
           [[ "$SSH_HOST" =~ ^[a-zA-Z0-9.-]+$ && "$SSH_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]
-          [[ "$PUBLIC_URL" =~ ^https://[a-zA-Z0-9.-]+/longdao/$ ]]
+          [[ "$PUBLIC_URL" =~ ^https://[a-zA-Z0-9.-]+/$ ]]
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$GITHUB_SHA" =~ ^[a-f0-9]{40}$ ]]
           umask 077
           temp="$(mktemp -d)"

@@ -7,7 +7,7 @@ archive="${3:?archive required}"
 url="${4:?public HTTPS URL required}"
 [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$commit" =~ ^[a-f0-9]{40}$ ]]
 [[ "$archive" =~ ^longdao-[0-9]+-[0-9]+\.tar\.gz$ ]]
-[[ "$url" =~ ^https://[a-zA-Z0-9.-]+/longdao/$ ]]
+[[ "$url" =~ ^https://[a-zA-Z0-9.-]+/$ ]]
 root=/var/www/longdao
 archive="$HOME/$archive"
 release="$root/releases/$tag"
