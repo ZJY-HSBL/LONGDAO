@@ -4,7 +4,7 @@ const Equip=preload("res://equipment.gd")
 const Battle=preload("res://skirmish.gd")
 var stage: Node3D
 var rider
-var battle=Battle.new()
+var battle=Battle.new(3,3)
 var models: Array=[]
 var swords: Array=[]
 var player_sword: BoneAttachment3D
@@ -83,13 +83,20 @@ func boot():
 	collider.shape=shape
 	collider.position.y=0.85
 	rider.add_child(collider)
-	for e in battle.enemies:
+	for e in battle.enemies+battle.allies:
 		var model:=Equip.load_model("res://assets/CesiumMan.glb")
 		if model==null:
 			quit(1)
 			return
 		stage.add_child(model)
 		model.position=e["position"]
+		if str(e["id"]).begins_with("ally"):
+			var marker:=Label3D.new()
+			marker.text="ALLY"
+			marker.modulate=Color("#a4e4b5")
+			marker.position.y=2.1
+			marker.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+			model.add_child(marker)
 		var sword:=Equip.attach(model,"res://assets/Sword.glb",true)
 		if sword==null:
 			quit(1)
@@ -119,6 +126,9 @@ func boot():
 			if mount and not mount_before and battle.result=="fighting" and battle.player.phase()=="ready":
 				rider.toggle_mount()
 			mount_before=mount
+			for pair in [[KEY_1,"follow"],[KEY_2,"hold"],[KEY_3,"charge"]]:
+				if Input.is_physical_key_pressed(pair[0]):
+					battle.command(pair[1],rider.global_position,rider.heading)
 			frame(f,t,Input.is_physical_key_pressed(KEY_SHIFT),attack and not attack_before,Input.is_physical_key_pressed(KEY_Q))
 			attack_before=attack
 			if Input.is_physical_key_pressed(KEY_ESCAPE):
@@ -129,8 +139,9 @@ func frame(f: float,t: float,fast: bool,attack: bool,guard: bool):
 	if battle.result=="fighting":
 		rider.tick(1.0/60.0,f*(0.55 if guard else 1.0),t,fast)
 		battle.step(1.0/60.0,rider.global_position,rider.heading,rider.mounted,rider.speed,attack,guard)
+	var units: Array=battle.enemies+battle.allies
 	for i in range(models.size()):
-		var e: Dictionary=battle.enemies[i]
+		var e: Dictionary=units[i]
 		var model: Node3D=models[i]
 		model.global_position=e["position"]
 		model.rotation.y=e["heading"]
@@ -139,7 +150,7 @@ func frame(f: float,t: float,fast: bool,attack: bool,guard: bool):
 		weapon.rotation.z=e["state"].angle_at(e["state"].elapsed) if e["state"].phase()=="active" else 0.0
 	var item:=player_sword.get_child(0) as Node3D
 	item.rotation.z=battle.player.angle_at(battle.player.elapsed) if battle.player.phase()=="active" else 0.0
-	label.text="LONGDAO / SKIRMISH LAB — TEST ASSETS\nW/S move · A/D turn · E mount · F/LMB attack · Q guard\nHP %d | Stamina %d | Enemies %d | %s | %s\n%s" % [battle.player.hp,battle.player.stamina,battle.living(),"mounted" if rider.mounted else "foot",battle.result,battle.last_event]
+	label.text="LONGDAO / SKIRMISH LAB — TEST ASSETS\nW/S move · A/D turn · E mount · F/LMB attack · Q guard | 1 Follow / 2 Hold / 3 Charge\nHP %d | Stamina %d | Enemies %d | %s | %s\n%s | Allies %d | %s" % [battle.player.hp,battle.player.stamina,battle.living(),"mounted" if rider.mounted else "foot",battle.result,battle.last_event,battle.friendly_living(),battle.order]
 
 func test_scene():
 	# Use deterministic positioning for the integration check, not a claimed playthrough.
@@ -147,7 +158,7 @@ func test_scene():
 		push_error("mount failed")
 		quit(1)
 		return
-	for e in battle.enemies:
+	for e in battle.enemies+battle.allies:
 		e["state"].hp=0.0
 	battle.enemies[0]["state"].hp=30.0
 	battle.enemies[0]["position"]=Vector3(0,0,-2.1)
@@ -162,7 +173,7 @@ func test_scene():
 	print("SKIRMISH_SCENE_OK")
 	if "--capture" in OS.get_cmdline_user_args():
 		# Restore visible opponents for an inspection screenshot; not victory evidence.
-		for e in battle.enemies:
+		for e in battle.enemies+battle.allies:
 			e["state"].hp=100.0
 		battle.result="fighting"
 		frame(0.0,0.0,false,false,false)

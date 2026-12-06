@@ -76,6 +76,14 @@ jobs:
           grep -q SKIRMISH_CAPTURE_OK lab/out/skirmish-render.log
           if grep -E 'SCRIPT ERROR|Parse Error' lab/out/skirmish-render.log; then exit 1; fi
           test -s lab/out/skirmish_preview.png
+      - name: Verify squad commands and campaign settlement
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp native/core/campaign.gd lab/campaign_base.gd
+          godot --headless --path lab --script res://squad_test.gd 2>&1 | tee lab/out/squad-test.log
+          grep -q SQUAD_TESTS_OK lab/out/squad-test.log
+          if grep -E 'SCRIPT ERROR|Parse Error' lab/out/squad-test.log; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

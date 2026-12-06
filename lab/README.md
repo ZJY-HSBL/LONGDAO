@@ -13,3 +13,7 @@ Run `python3 lab/fetch_assets.py`, then `godot --path lab --script res://combat_
 ## Integrated skirmish
 
 Fetch assets, then `godot --path lab --script res://skirmish_demo.gd`. W/S move, A/D turn, Shift accelerates, E mounts, F/LMB attacks, Q guards, Escape exits. Three enemy agents pursue and strike; battle ends in victory/defeat. Debug assets and approximate attacks, not a production game. Tests: `godot --headless --path lab --script res://skirmish_test.gd`.
+
+## Squad and campaign adapter
+
+Skirmish: 1 follow, 2 hold, 3 charge. For integration tests copy the existing campaign implementation using `cp native/core/campaign.gd lab/campaign_base.gd`, then `godot --headless --path lab --script res://squad_test.gd`. The adapter is experimental; no production UI transition or persistent battle transaction yet.
