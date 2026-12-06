@@ -3,3 +3,5 @@ assets/
 out/
 
 campaign_base.gd
+
+atlas.gd

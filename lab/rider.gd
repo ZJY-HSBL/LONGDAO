@@ -8,9 +8,10 @@ var horse: Node3D
 var human_anim: AnimationPlayer
 var horse_anim: AnimationPlayer
 var active_human: String = ""
+var attack_animation_lock: bool=false
 var active_horse: String = ""
 var camera: Camera3D
-var pitch: float = 0.30
+var pitch: float = 0.40
 var automated: bool = false
 var horse_position := Vector3(2.5,0,0)
 
@@ -76,7 +77,7 @@ func set_clip(player: AnimationPlayer, desired: String, previous: String) -> Str
 func update_visuals():
 	if human == null:
 		return
-	human.global_position = global_position + Vector3(0,1.15 if mounted else 0,0)
+	human.global_position = global_position + Vector3(0,1.25 if mounted else 0,0)
 	human.rotation.y = heading
 	if mounted:
 		horse.global_position = global_position
@@ -84,10 +85,11 @@ func update_visuals():
 	else:
 		horse.global_position = horse_position
 	var moving: bool = absf(speed) > 0.12
-	active_human = set_clip(human_anim,choose_clip(human_anim,moving and not mounted,false),active_human)
+	if not attack_animation_lock:
+		active_human = set_clip(human_anim,choose_clip(human_anim,moving and not mounted,false),active_human)
 	active_horse = set_clip(horse_anim,choose_clip(horse_anim,moving and mounted,absf(speed)>5.0 and mounted),active_horse)
-	var target := global_position + Vector3(0,2.0 if mounted else 1.1,0)
-	var offset := Vector3(0, sin(pitch)*5.0,cos(pitch)*5.0).rotated(Vector3.UP,heading)
+	var target := global_position + Vector3(0,2.0 if mounted else 1.35,0)
+	var offset := Vector3(0, sin(pitch)*6.5,cos(pitch)*6.5).rotated(Vector3.UP,heading)
 	# Raycast against static terrain/obstacle layer, avoiding the player collider.
 	var query := PhysicsRayQueryParameters3D.create(target,target+offset,1,[get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)

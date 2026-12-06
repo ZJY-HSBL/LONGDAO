@@ -4,14 +4,17 @@ dest=root/"preview-build"
 if dest.exists():
     shutil.rmtree(dest)
 dest.mkdir()
-for name in ["battle_scene.gd","rider.gd","equipment.gd","combat.gd","skirmish.gd","campaign_bridge.gd"]:
+for name in ["battle_scene.gd","rider.gd","equipment.gd","combat.gd","skirmish.gd","campaign_bridge.gd","visuals.gd"]:
     shutil.copyfile(root/"lab"/name,dest/name)
 shutil.copyfile(root/"native/core/campaign.gd",dest/"campaign_base.gd")
+shutil.copyfile(root/"native/ui/atlas.gd",dest/"atlas.gd")
 shutil.copyfile(root/"native/export_presets.cfg",dest/"export_presets.cfg")
 assets=dest/"assets"
 assets.mkdir()
-for name in ["CesiumMan","Horse","Sword","Shield_Round"]:
+for name in ["CesiumMan","Horse","Sword","Shield_Round","KnightCharacter","CommonTree_1"]:
     shutil.copyfile(root/"lab/assets"/(name+".glb"),assets/(name+".bin"))
+for p in (root/"lab/assets").glob("*.jpg"):
+    shutil.copyfile(p,assets/(p.name+".bin"))
 shutil.copyfile(root/"assets/logo.svg",assets/"logo.svg")
 # Raw GLB payloads are explicitly included in the export; use FileAccess so PCK-backed
 # assets are read without relying on the editor's GLB import remapping.
@@ -39,7 +42,7 @@ s=s.replace('CAMPAIGN LAB','CAMPAIGN PREVIEW').replace('战役与三维战场联
 (dest/"project.godot").write_text('''config_version=5
 [application]
 config/name="LONGDAO - 1127 Preview"
-config/version="0.5.1"
+config/version="0.6.0"
 config/icon="res://assets/logo.svg"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")

@@ -1,4 +1,5 @@
 extends RefCounted
+const Visual=preload("res://visuals.gd")
 # Runtime GLB equipment socket; model axes and grip offsets are experimental.
 static func skeleton(node: Node) -> Skeleton3D:
 	if node is Skeleton3D:
@@ -21,9 +22,9 @@ static func hand_index(sk: Skeleton3D, right: bool) -> int:
 	for i in range(sk.get_bone_count()):
 		var raw: String = sk.get_bone_name(i).to_lower()
 		var name := raw.replace(".","_").replace("-","_").replace(":","_")
-		if not ("hand" in name or "wrist" in name):
+		if not ("hand" in name or "wrist" in name or "palm" in name):
 			continue
-		if "finger" in name or "thumb" in name or "index" in name:
+		if "finger" in name or "thumb" in name or "index" in name or "middle" in name:
 			continue
 		if side in name or name.ends_with("_"+short) or name.begins_with(short+"_") or ("_"+short+"_") in name:
 			return i
@@ -36,7 +37,7 @@ static func load_model(path: String) -> Node3D:
 		return null
 	return doc.generate_scene(state) as Node3D
 
-static func attach(model: Node3D, path: String, right: bool) -> BoneAttachment3D:
+static func attach(model: Node3D, path: String, right: bool, fit_size: float=0.0) -> BoneAttachment3D:
 	var sk := skeleton(model)
 	if sk == null:
 		return null
@@ -49,5 +50,10 @@ static func attach(model: Node3D, path: String, right: bool) -> BoneAttachment3D
 	var socket := BoneAttachment3D.new()
 	sk.add_child(socket)
 	socket.bone_idx = idx
+	if fit_size>0.0:
+		var bone_basis:=sk.global_transform.basis*sk.get_bone_global_pose(idx).basis
+		var scale_factor:=maxf(0.00001,bone_basis.get_scale().abs().x)
+		item=Visual.fit(item,fit_size/scale_factor,true,true)
+		item.rotation_degrees=Vector3(0,0,-65 if right else 90)
 	socket.add_child(item)
 	return socket

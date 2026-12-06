@@ -2,6 +2,8 @@ extends SceneTree
 const World=preload("res://campaign_base.gd")
 const Bridge=preload("res://campaign_bridge.gd")
 const Arena=preload("res://battle_scene.gd")
+const Atlas=preload("res://atlas.gd")
+var atlas
 const SAVE="user://longdao_lab_campaign.json"
 var world=World.new()
 var bridge=Bridge.new(world)
@@ -51,8 +53,8 @@ func boot():
 	var column:=VBoxContainer.new()
 	column.add_theme_constant_override("separation",12)
 	margin.add_child(column)
-	add_label(column,"LONGDAO  /  1127  ·  CAMPAIGN LAB",32)
-	add_label(column,"建炎元年 · 战役与三维战场联动实验（非正式游戏美术）",16)
+	add_label(column,"龍纛  /  LONGDAO  ·  1127",32)
+	add_label(column,"建炎元年  ·  山河未定",16)
 	stats=add_label(column,"",18)
 	var body:=HBoxContainer.new()
 	body.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -74,8 +76,17 @@ func boot():
 	add_button(actions,"avoid","避战",func(): action(world.resolve_encounter(false)))
 	add_button(actions,"save","保存战役",save_world)
 	add_button(actions,"load","读取战役",load_world)
-	diary=add_label(body,"",17)
-	diary.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	atlas=Atlas.new()
+	atlas.world=world
+	atlas.selected=world.location
+	atlas.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	atlas.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	body.add_child(atlas)
+	atlas.town_selected.connect(func(id): town_picker.select(towns.find(id)); atlas.selected=id; atlas.queue_redraw())
+	town_picker.item_selected.connect(func(i): atlas.selected=towns[i]; atlas.queue_redraw())
+	diary=add_label(body,"",15)
+	diary.custom_minimum_size.x=230
+	diary.size_flags_horizontal=Control.SIZE_FILL
 	diary.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	notice=add_label(column,"",16)
 	refresh()
@@ -87,6 +98,8 @@ func action(ok: bool):
 	refresh()
 
 func refresh():
+	if atlas!=null:
+		atlas.queue_redraw()
 	stats.text="第%d日 · %s | 钱 %d | 粮 %d | 部曲 %d | 士气 %d | 声望 %d" % [world.day+1,world.TOWNS[world.location]["name"],world.gold,world.food,world.troops,world.morale,world.renown]
 	var encounter: bool=world.encounter>=0
 	for id in ["travel","recruit","buy","work"]:

@@ -24,7 +24,7 @@ for a in manifest:
     if kind != b"JSON" or 20+size > len(raw):
         raise ValueError("invalid JSON chunk")
     data = json.loads(raw[20:20+size])
-    if a["id"] in ("human", "horse") and (not data.get("skins") or not data.get("animations")):
+    if a["id"] in ("human", "horse", "knight") and (not data.get("skins") or not data.get("animations")):
         raise ValueError(f"missing skeleton or animation: {a['id']}")
     path.write_bytes(raw)
     report.append({"id":a["id"],"sha256":hashlib.sha256(raw).hexdigest(),"meshes":len(data.get("meshes",[])),"skins":len(data.get("skins", [])),"animation_clips":[x.get("name","") for x in data.get("animations", [])],"license":a["license"],"nodes":[n.get("name","") for n in data.get("nodes",[])]})

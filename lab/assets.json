@@ -42,5 +42,27 @@
     "license": "CC0-1.0",
     "source": "https://quaternius.com/packs/modularweapons.html",
     "usage": "test only"
+  },
+  {
+    "id": "knight",
+    "file": "KnightCharacter.glb",
+    "url": "https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/single_knight_pack/KnightCharacter.glb",
+    "git_blob": "7d9d84494cbd064c48b0bccf10c548a788edf11a",
+    "bytes": 393060,
+    "author": "Quaternius; GLB conversion by quaternius-showcase",
+    "license": "CC0-1.0",
+    "source": "https://quaternius.com/packs/knightcharacter.html",
+    "usage": "temporary preview art"
+  },
+  {
+    "id": "tree",
+    "file": "CommonTree_1.glb",
+    "url": "https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/nature_pack/CommonTree_1.glb",
+    "git_blob": "1ec431431a6b9ce4ffcefb5460426457f573eafc",
+    "bytes": 158708,
+    "author": "Quaternius; GLB conversion by quaternius-showcase",
+    "license": "CC0-1.0",
+    "source": "https://quaternius.com/packs/ultimatenature.html",
+    "usage": "temporary preview art"
   }
 ]

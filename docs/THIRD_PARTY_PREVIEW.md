@@ -7,3 +7,6 @@ This prerelease includes generic technical inspection assets, not finished Song-
 - Godot engine copyright and license are included separately.
 
 The exact pinned asset records and hashes are in assets.json.
+
+- Poly Haven: Park Dirt, Rock Wall 02, Brown Planks 07, Withered Grass, CC0 (https://polyhaven.com/license). Source URLs and exact downloaded checksums in texture_report.json. 1K diffuse, OpenGL normal and roughness maps; runtime triplanar mapping.
+- Quaternius KnightCharacter and CommonTree_1, CC0; https://quaternius.com/packs/knightcharacter.html and https://quaternius.com/packs/ultimatenature.html . Runtime scale, placement and tint modified; generic preview assets, not Song-era reconstructions. Original CesiumMan remains only in lab regression, not used by battle scene.

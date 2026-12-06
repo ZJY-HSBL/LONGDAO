@@ -50,6 +50,8 @@ jobs:
         run: |
           set -euo pipefail
           python3 lab/fetch_assets.py
+          python3 lab/fetch_textures.py
+          cp native/ui/atlas.gd lab/atlas.gd
           cp native/core/campaign.gd lab/campaign_base.gd
           for test in combat_test skirmish_test squad_test; do
             godot --headless --path lab --script "res://$test.gd" 2>&1 | tee "$test.log"
@@ -77,6 +79,7 @@ jobs:
           timeout 90 native-build/linux/LONGDAO.x86_64 --headless -- --test 2>&1 | tee exported-smoke.log
           grep -q LONGDAO_PREVIEW_READY exported-smoke.log
           grep -q CAMPAIGN_LOOP_OK exported-smoke.log
+          grep -q PREVIEW_ART_READY exported-smoke.log
           if grep -E 'SCRIPT ERROR|Parse Error' exported-smoke.log; then exit 1; fi
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-noto-cjk
@@ -92,6 +95,7 @@ jobs:
             cp docs/PREVIEW_README.md "native-build/$platform/README.md"
             cp docs/THIRD_PARTY_PREVIEW.md "native-build/$platform/THIRD_PARTY.md"
             cp lab/assets.json "native-build/$platform/assets.json"
+          cp lab/out/texture_report.json "native-build/$platform/texture_report.json"
           done
           (cd native-build/windows && zip -q -r ../../longdao-windows-x86_64.zip .)
           tar -czf longdao-linux-x86_64.tar.gz -C native-build/linux .
@@ -106,6 +110,7 @@ jobs:
             preview-import.log
             exported-*.log
             dist/screenshots/
+            lab/out/texture_report.json
           if-no-files-found: warn
       - name: Package version
         id: version
