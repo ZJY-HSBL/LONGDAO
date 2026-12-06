@@ -5,7 +5,7 @@
 
 ## 新开发方向：1127 · 建炎元年
 
-不再限定 HTML/CSS/JavaScript。优先评估正式游戏引擎、骨骼动画、真实比例角色和可合法再分发的三维素材；原生客户端为品质优先目标，浏览器试玩及现有部署继续保留。最低长期系统目标为《钢铁之躯2：新大陆》，长期品质参考《骑马与砍杀2》。详见 [产品与技术基线](docs/GAME_DESIGN.md)。目前新引擎尚未实现。
+不再限定 HTML/CSS/JavaScript。优先评估正式游戏引擎、骨骼动画、真实比例角色和可合法再分发的三维素材；原生客户端为品质优先目标，浏览器试玩及现有部署继续保留。最低长期系统目标为《钢铁之躯2：新大陆》，长期品质参考《骑马与砍杀2》。详见 [产品与技术基线](docs/GAME_DESIGN.md)。新建独立 Godot 原生战役预览；尚无新引擎即时战斗。
 
 ## 已发布旧原型：v0.3.0 — 青溪之围
 
@@ -39,3 +39,7 @@ WASD/方向键移动、Shift 加速、鼠标左键/F 挥刀、右键/Q 格挡、
 采用独立子域名 HTTPS 根路径，详见 [部署手册](docs/DEPLOYMENT.md)。CI 自动发布构建产物；只有配置专用 SSH 凭证、固定主机公钥并启用 LONGDAO_DEPLOY_ENABLED 后，才会部署到 Ubuntu/Nginx 并校验公开版本。未配置前部署作业跳过，不表示网站已经上线。
 
 在线试玩：https://longdao.haishengbulang.cn/ 。战斗为有限场景原型，不是无缝开放世界。
+
+## v0.4.0 · 1127 原生战役预览
+
+Godot 4.4.1 / GDScript 工程位于 `native/`。打开 project.godot，或下载 [Release](https://github.com/ZJY-HSBL/LONGDAO/releases/tag/v0.4.0) 的 Windows/Linux 构建（仅在 CI 成功发布后可用）。支持城镇行军、粮食交易、招募、委托、遭遇自动结算及独立存档。仍是二维战役测试，不是新三维游戏。详见 [DEV-0001](docs/devlog/DEV-0001.md)。

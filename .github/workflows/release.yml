@@ -2,7 +2,7 @@ name: Test, release and deploy
 on:
   push:
     branches: [main]
-    paths: [VERSION, 'src/**', 'tests/**', 'assets/**', 'styles/**', '*.html', 'package.json', 'scripts/**', '.github/workflows/release.yml']
+    paths: [VERSION, 'src/**', 'native/**', 'tests/**', 'assets/**', 'styles/**', '*.html', 'package.json', 'scripts/**', '.github/workflows/release.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,6 +32,40 @@ jobs:
       - run: npm install --ignore-scripts --no-audit --no-fund
       - name: Build static site
         run: npm run build
+      - name: Install pinned Godot and export templates
+        run: bash scripts/install-godot.sh
+      - name: Native import, simulation tests and startup smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path native --editor --import --quit 2>&1 | tee import.log
+          ! grep -E 'SCRIPT ERROR|Parse Error|Failed to load script' import.log
+          godot --headless --path native --script res://tests/campaign_test.gd 2>&1 | tee native-test.log
+          grep -q LONGDAO_CAMPAIGN_TESTS_OK native-test.log
+          godot --headless --path native --quit-after 5 2>&1 | tee native-smoke.log
+          grep -q LONGDAO_NATIVE_READY native-smoke.log
+          ! grep -E 'SCRIPT ERROR|Parse Error' native-smoke.log
+      - name: Export native clients
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p native-build/windows native-build/linux
+          godot --headless --path native --export-release "Windows Desktop" "$PWD/native-build/windows/LONGDAO.exe"
+          godot --headless --path native --export-release "Linux" "$PWD/native-build/linux/LONGDAO.x86_64"
+          test -s native-build/windows/LONGDAO.exe
+          test -s native-build/linux/LONGDAO.x86_64
+          chmod +x native-build/linux/LONGDAO.x86_64
+          native-build/linux/LONGDAO.x86_64 --headless --quit-after 5 2>&1 | tee exported-smoke.log
+          grep -q LONGDAO_NATIVE_READY exported-smoke.log
+          ! grep -E 'SCRIPT ERROR|Parse Error' exported-smoke.log
+          for platform in windows linux; do
+            for f in LICENSE.txt COPYRIGHT.txt; do
+              curl -fL --retry 3 "https://raw.githubusercontent.com/godotengine/godot/4.4.1-stable/$f" -o "native-build/$platform/Godot-$f"
+            done
+            cp native/README.md "native-build/$platform/README.md"
+          done
+          (cd native-build/windows && zip -q -r ../../longdao-windows-x86_64.zip .)
+          tar -czf longdao-linux-x86_64.tar.gz -C native-build/linux .
       - name: Package version
         id: version
         shell: bash
@@ -53,7 +87,7 @@ jobs:
             [[ "$(git rev-parse 'FETCH_HEAD^{commit}')" == "$GITHUB_SHA" ]] || { echo 'Existing release belongs to another commit; increment VERSION.' >&2; exit 1; }
             echo "Release $TAG already exists; not overwritten."
           else
-            gh release create "$TAG" longdao-site.tar.gz --target "$GITHUB_SHA" --title "LONGDAO $TAG" --notes-file "docs/releases/$TAG.md" --prerelease
+            gh release create "$TAG" longdao-site.tar.gz longdao-windows-x86_64.zip longdao-linux-x86_64.tar.gz --target "$GITHUB_SHA" --title "LONGDAO $TAG" --notes-file "docs/releases/$TAG.md" --prerelease
           fi
       - uses: actions/upload-artifact@v4
         with:
