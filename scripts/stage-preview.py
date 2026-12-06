@@ -39,7 +39,7 @@ s=s.replace('CAMPAIGN LAB','CAMPAIGN PREVIEW').replace('战役与三维战场联
 (dest/"project.godot").write_text('''config_version=5
 [application]
 config/name="LONGDAO - 1127 Preview"
-config/version="0.5.0"
+config/version="0.5.1"
 config/icon="res://assets/logo.svg"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")

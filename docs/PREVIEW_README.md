@@ -1,4 +1,4 @@
-# LONGDAO v0.5.0 · 建炎战役技术预览
+# LONGDAO v0.5.1 · 建炎战役技术预览
 
 Windows: unzip and launch LONGDAO.exe. Linux: extract the tar.gz, then run ./LONGDAO.x86_64 (requires supported OpenGL display; install a CJK system font if Chinese glyphs are missing).
 

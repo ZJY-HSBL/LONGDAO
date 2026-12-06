@@ -8,7 +8,7 @@ permissions:
   contents: read
 concurrency:
   group: longdao-release-production
-  cancel-in-progress: false
+  cancel-in-progress: ${{ contains(github.event.head_commit.message || '', '[supersede-deploy]') }}
 jobs:
   release:
     if: github.ref == 'refs/heads/main'
@@ -95,8 +95,7 @@ jobs:
           done
           (cd native-build/windows && zip -q -r ../../longdao-windows-x86_64.zip .)
           tar -czf longdao-linux-x86_64.tar.gz -C native-build/linux .
-          cp longdao-windows-x86_64.zip longdao-linux-x86_64.tar.gz dist/downloads/
-          (cd dist/downloads && sha256sum longdao-windows-x86_64.zip longdao-linux-x86_64.tar.gz > SHA256SUMS.txt)
+          sha256sum longdao-windows-x86_64.zip longdao-linux-x86_64.tar.gz > dist/downloads/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -117,6 +116,9 @@ jobs:
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
           tar -czf longdao-site.tar.gz -C dist .
+          size="$(stat -c %s longdao-site.tar.gz)"
+          echo "Static site archive: $size bytes (clients stay in GitHub Releases)"
+          [[ "$size" -le 8388608 ]] || { echo 'Static site exceeds 8 MiB; inspect bundled binaries.' >&2; exit 1; }
       - name: Publish version
         env:
           GH_TOKEN: ${{ github.token }}
@@ -140,6 +142,7 @@ jobs:
     needs: release
     if: vars.LONGDAO_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -167,8 +170,10 @@ jobs:
           trap 'rm -rf "$temp"' EXIT
           printf '%s\n' "$SSH_KEY" > "$temp/key"
           printf '%s\n' "$SSH_KNOWN_HOSTS" > "$temp/known_hosts"
-          opts=(-i "$temp/key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$temp/known_hosts" -o ConnectTimeout=15)
+          opts=(-i "$temp/key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$temp/known_hosts" -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=3)
           target="$SSH_USER@$SSH_HOST"
           archive="longdao-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar.gz"
-          scp "${opts[@]}" longdao-site.tar.gz "$target:$archive"
-          ssh "${opts[@]}" "$target" "bash -s -- '$TAG' '$GITHUB_SHA' '$archive' '$PUBLIC_URL'" < scripts/deploy.sh
+          echo "Uploading static archive ($(stat -c %s longdao-site.tar.gz) bytes)"
+          timeout --kill-after=10s 240s scp "${opts[@]}" longdao-site.tar.gz "$target:$archive"
+          echo "Upload complete; activating release and checking public assets"
+          timeout --kill-after=10s 240s ssh "${opts[@]}" "$target" "bash -s -- '$TAG' '$GITHUB_SHA' '$archive' '$PUBLIC_URL'" < scripts/deploy.sh
