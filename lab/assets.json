@@ -1,0 +1,24 @@
+[
+  {
+    "id": "human",
+    "file": "CesiumMan.glb",
+    "url": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/CesiumMan/glTF-Binary/CesiumMan.glb",
+    "git_blob": "8586c4e6a59bf8ef585c2a685c50a80d28503216",
+    "bytes": 438044,
+    "author": "Cesium (2017)",
+    "license": "CC-BY-4.0; Cesium marks excluded",
+    "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/CesiumMan",
+    "usage": "test only"
+  },
+  {
+    "id": "horse",
+    "file": "Horse.glb",
+    "url": "https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/animals_pack/Horse.glb",
+    "git_blob": "c93b598005fd4a6163f12782eeb31b10b6e4bc48",
+    "bytes": 682356,
+    "author": "Quaternius; GLB conversion by quaternius-showcase",
+    "license": "CC0-1.0",
+    "source": "https://quaternius.com/packs/ultimateanimatedanimals.html",
+    "usage": "test only"
+  }
+]

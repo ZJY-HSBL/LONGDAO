@@ -1,0 +1,49 @@
+name: Asset lab (non-production)
+on:
+  push:
+    branches: [main]
+    paths: ['lab/**', '.github/workflows/asset-lab.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and verify pinned GLBs
+        run: python3 lab/fetch_assets.py
+      - name: Install pinned Godot editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          url=https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable
+          file=Godot_v4.4.1-stable_linux.x86_64.zip
+          curl -fL --retry 3 "$url/$file" -o "$file"
+          curl -fL --retry 3 "$url/SHA512-SUMS.txt" -o SHA512-SUMS.txt
+          grep -F " $file" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q "$file"
+          install -m 755 Godot_v4.4.1-stable_linux.x86_64 godot
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Verify runtime model and animation import
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path lab --script res://inspect.gd 2>&1 | tee lab/out/headless.log
+          grep -q GODOT_ASSET_IMPORT_OK lab/out/headless.log
+          ! grep -E 'SCRIPT ERROR|Parse Error' lab/out/headless.log
+      - name: Render asset inspection scene using software graphics
+        shell: bash
+        run: |
+          set -euo pipefail
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --path lab --rendering-method gl_compatibility --resolution 1280x720 --script res://inspect.gd -- --capture 2>&1 | tee lab/out/render.log
+          grep -q ASSET_PREVIEW_CAPTURE_OK lab/out/render.log
+          test -s lab/out/preview.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: asset-inspection
+          path: lab/out/
+          if-no-files-found: warn
