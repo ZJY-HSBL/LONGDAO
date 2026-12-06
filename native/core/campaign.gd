@@ -61,7 +61,8 @@ func route_to(target: String) -> Array[String]:
 	if not TOWNS.has(target) or target == location:
 		return empty
 	var queue: Array[String] = [location]
-	var previous: Dictionary = {location:""}
+	var previous: Dictionary = {}
+	previous[location] = ""
 	while not queue.is_empty():
 		var here: String = queue.pop_front()
 		if here == target:
@@ -221,7 +222,9 @@ func restore(data: Variant) -> bool:
 	morale = int(data["morale"])
 	renown = int(data["renown"])
 	seed_value = int(data["seed"])
-	raiders = parties.duplicate(true)
+	raiders = []
+	for p in parties:
+		raiders.append({"id":int(p["id"]),"at":str(p["at"]),"strength":int(p["strength"])})
 	encounter = int(pending)
 	journal.assign(entries)
 	return true

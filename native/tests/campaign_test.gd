@@ -17,7 +17,8 @@ func _initialize():
 	check(w.travel("jiankang") and w.location == "jiankang" and w.day == 1,"travel")
 	var copy = World.new()
 	check(copy.restore(JSON.parse_string(JSON.stringify(w.snapshot()))),"save restore")
-	check(copy.snapshot() == w.snapshot(),"save roundtrip")
+	check(JSON.stringify(copy.snapshot(), "", true) == JSON.stringify(w.snapshot(), "", true),"save roundtrip")
+	check(copy.raiders[0]["strength"] is int and copy.raiders[0]["id"] is int,"normalize JSON numeric fields")
 	var bad: Dictionary = w.snapshot()
 	bad["troops"] = -2
 	check(not copy.restore(bad),"reject invalid save")

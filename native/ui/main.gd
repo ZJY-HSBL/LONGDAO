@@ -3,7 +3,7 @@ const World = preload("res://core/campaign.gd")
 const Atlas = preload("res://ui/atlas.gd")
 var world = World.new()
 var selected: String = "yingtian"
-var atlas: Control
+var atlas
 var summary: Label
 var town: Label
 var journal: Label
