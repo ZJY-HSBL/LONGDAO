@@ -1,0 +1,64 @@
+name: Deployment diagnostics (read only)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/deploy-diagnostics.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Inspect public endpoint and SSH state
+        shell: bash
+        env:
+          SSH_HOST: ${{ secrets.LONGDAO_SSH_HOST }}
+          SSH_USER: ${{ secrets.LONGDAO_SSH_USER }}
+          SSH_KEY: ${{ secrets.LONGDAO_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.LONGDAO_SSH_KNOWN_HOSTS }}
+          PUBLIC_URL: ${{ vars.LONGDAO_PUBLIC_URL }}
+        run: |
+          set -euo pipefail
+          : "${SSH_HOST:?missing host}" "${SSH_USER:?missing user}" "${SSH_KEY:?missing key}" "${SSH_KNOWN_HOSTS:?missing host key}"
+          [[ "$SSH_HOST" =~ ^[a-zA-Z0-9.-]+$ && "$SSH_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]
+          [[ "$PUBLIC_URL" =~ ^https://[a-zA-Z0-9.-]+/$ ]]
+          umask 077
+          temp="$(mktemp -d)"
+          trap 'rm -rf "$temp"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$temp/key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$temp/known_hosts"
+          echo '=== Public version from runner ==='
+          curl -fsS --connect-timeout 8 --max-time 15 "${PUBLIC_URL}version.json?diagnostic=$GITHUB_RUN_ID" || echo "PUBLIC_PROBE_FAILED ($?)"
+          echo
+          echo '=== Read-only server probe ==='
+          timeout 30 ssh -i "$temp/key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$temp/known_hosts" -o ConnectTimeout=10 -o ServerAliveInterval=5 -o ServerAliveCountMax=2 "$SSH_USER@$SSH_HOST" "bash -s -- '$PUBLIC_URL'" <<'REMOTE'
+          set -u
+          url="$1"
+          root=/var/www/longdao
+          echo SSH_CONNECTED
+          date -u
+          echo 'CURRENT_LINK'
+          readlink "$root/current" || true
+          echo 'CURRENT_VERSION'
+          cat "$root/current/version.json" 2>/dev/null || true
+          echo 'DISK'
+          df -h "$root" "$HOME" 2>/dev/null || true
+          echo 'UPLOADS (expected v0.5.0 archive: 61051598 bytes)'
+          for f in "$HOME"/longdao-47636694700-*.tar.gz; do
+            [[ -f "$f" ]] && stat -c '%n %s bytes %y' "$f"
+          done
+          echo 'RELEASE_DIRS'
+          ls -ld "$root/releases/v0.5.0" "$root"/releases/.stage-* 2>/dev/null || true
+          if [[ -f "$root/.deploy.lock" ]]; then
+            if flock -n -s "$root/.deploy.lock" true; then echo LOCK_AVAILABLE; else echo LOCK_BUSY; fi
+          else
+            echo LOCK_ABSENT
+          fi
+          echo 'DEPLOY_ACCOUNT_PROCESS_NAMES'
+          ps -u "$(id -u)" -o pid,etime,stat,comm
+          echo 'PUBLIC_VERSION_FROM_SERVER'
+          curl -fsS --connect-timeout 5 --max-time 10 "${url}version.json?diagnostic=server" || echo "SERVER_PUBLIC_PROBE_FAILED ($?)"
+          echo
+          REMOTE
