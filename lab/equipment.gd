@@ -10,6 +10,12 @@ static func skeleton(node: Node) -> Skeleton3D:
 	return null
 
 static func hand_index(sk: Skeleton3D, right: bool) -> int:
+	# Explicit profile for the pinned CesiumMan test rig (distal arm, not a finger joint).
+	# Names were observed in Actions #4. The grip transform still needs visual calibration.
+	if sk.find_bone("Skeleton_torso_joint_1") >= 0:
+		var mapped := sk.find_bone("Skeleton_arm_joint_R__3_" if right else "Skeleton_arm_joint_L__4_")
+		if mapped >= 0:
+			return mapped
 	var side: String = "right" if right else "left"
 	var short: String = "r" if right else "l"
 	for i in range(sk.get_bone_count()):

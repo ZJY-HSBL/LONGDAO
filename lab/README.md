@@ -9,3 +9,7 @@ After fetching the assets, run `godot --path lab --script res://rider_demo.gd`. 
 ## Melee and equipment lab
 
 Run `python3 lab/fetch_assets.py`, then `godot --path lab --script res://combat_demo.gd`. F/left click attacks, Q guards, G enables target guard, R resets. This isolated static-target demo uses temporary assets, approximate sector sweep hit rules and debug weapon motion; not production attack animation. Logic tests: `godot --headless --path lab --script res://combat_test.gd`.
+
+## Integrated skirmish
+
+Fetch assets, then `godot --path lab --script res://skirmish_demo.gd`. W/S move, A/D turn, Shift accelerates, E mounts, F/LMB attacks, Q guards, Escape exits. Three enemy agents pursue and strike; battle ends in victory/defeat. Debug assets and approximate attacks, not a production game. Tests: `godot --headless --path lab --script res://skirmish_test.gd`.

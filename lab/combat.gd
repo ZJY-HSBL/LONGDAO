@@ -55,9 +55,15 @@ func take_hit(amount: float, incoming: Vector3, heading: float) -> float:
 		guarding = false
 	return applied
 
-func tick(delta: float, targets: Array) -> Array:
+func tick(delta: float, targets: Array, current_origin: Variant = null) -> Array:
 	var events: Array = []
 	delta = clampf(delta,0.0,0.1)
+	if hp <= 0.0:
+		elapsed = -1.0
+		guarding = false
+		return events
+	if current_origin is Vector3:
+		attack_origin = current_origin
 	if elapsed < 0.0:
 		stamina = minf(100.0,stamina+delta*(4.0 if guarding else 15.0))
 		return events

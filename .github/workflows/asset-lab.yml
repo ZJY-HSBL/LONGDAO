@@ -64,6 +64,18 @@ jobs:
           grep -q COMBAT_CAPTURE_OK lab/out/combat-render.log
           if grep -E 'SCRIPT ERROR|Parse Error' lab/out/combat-render.log; then exit 1; fi
           test -s lab/out/combat_preview.png
+      - name: Verify integrated skirmish
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path lab --script res://skirmish_test.gd 2>&1 | tee lab/out/skirmish-test.log
+          grep -q SKIRMISH_TESTS_OK lab/out/skirmish-test.log
+          if grep -E 'SCRIPT ERROR|Parse Error' lab/out/skirmish-test.log; then exit 1; fi
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --path lab --rendering-method gl_compatibility --resolution 1280x720 --script res://skirmish_demo.gd -- --test --capture 2>&1 | tee lab/out/skirmish-render.log
+          grep -q SKIRMISH_SCENE_OK lab/out/skirmish-render.log
+          grep -q SKIRMISH_CAPTURE_OK lab/out/skirmish-render.log
+          if grep -E 'SCRIPT ERROR|Parse Error' lab/out/skirmish-render.log; then exit 1; fi
+          test -s lab/out/skirmish_preview.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:
