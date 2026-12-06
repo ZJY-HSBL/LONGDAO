@@ -17,3 +17,7 @@ Fetch assets, then `godot --path lab --script res://skirmish_demo.gd`. W/S move,
 ## Squad and campaign adapter
 
 Skirmish: 1 follow, 2 hold, 3 charge. For integration tests copy the existing campaign implementation using `cp native/core/campaign.gd lab/campaign_base.gd`, then `godot --headless --path lab --script res://squad_test.gd`. The adapter is experimental; no production UI transition or persistent battle transaction yet.
+
+## Playable campaign loop (lab only)
+
+Run `python3 lab/fetch_assets.py`, `cp native/core/campaign.gd lab/campaign_base.gd`, then `godot --path lab --script res://campaign_loop.gd`. Select towns, travel, recruit and buy food. An encounter enables the battle button; use the normal skirmish controls, or Escape to retreat with actual casualties and the campaign retreat penalty. Battle results return to the campaign screen. Lab save is separate. Automated fixture: `godot --headless --path lab --script res://campaign_loop.gd -- --test`. This is not a production release or historical art.

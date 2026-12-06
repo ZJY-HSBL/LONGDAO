@@ -51,3 +51,23 @@ func settle(id: String) -> bool:
 	active=null
 	initial_snapshot={}
 	return true
+
+func retreat(id: String) -> bool:
+	if active==null or id!=encounter_id or active.result!="fighting":
+		return false
+	if world.snapshot()!=initial_snapshot:
+		return false
+	var survivors: int=active.friendly_living()+(1 if active.player.hp>0 else 0)
+	world.troops=clampi(survivors,1,world.troops)
+	if not world.resolve_encounter(false):
+		return false
+	active=null
+	initial_snapshot={}
+	return true
+
+func cancel_unstarted(id: String) -> bool:
+	if active==null or id!=encounter_id or active.clock>0.0:
+		return false
+	active=null
+	initial_snapshot={}
+	return true

@@ -84,6 +84,17 @@ jobs:
           godot --headless --path lab --script res://squad_test.gd 2>&1 | tee lab/out/squad-test.log
           grep -q SQUAD_TESTS_OK lab/out/squad-test.log
           if grep -E 'SCRIPT ERROR|Parse Error' lab/out/squad-test.log; then exit 1; fi
+      - name: Verify campaign UI to battle and return loop
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 90 godot --headless --path lab --script res://campaign_loop.gd -- --test 2>&1 | tee lab/out/campaign-loop.log
+          grep -q CAMPAIGN_LOOP_OK lab/out/campaign-loop.log
+          if grep -E 'SCRIPT ERROR|Parse Error' lab/out/campaign-loop.log; then exit 1; fi
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 90 xvfb-run -a godot --path lab --rendering-method gl_compatibility --resolution 1280x720 --script res://campaign_loop.gd -- --test --capture 2>&1 | tee lab/out/campaign-loop-render.log
+          grep -q CAMPAIGN_CAPTURE_OK lab/out/campaign-loop-render.log
+          if grep -E 'SCRIPT ERROR|Parse Error' lab/out/campaign-loop-render.log; then exit 1; fi
+          test -s lab/out/campaign_return.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:
