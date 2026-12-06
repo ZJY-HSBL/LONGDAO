@@ -47,7 +47,7 @@ fi
 stage="$(mktemp -d "$root/releases/.stage-XXXXXX")"
 chmod 755 "$stage"
 tar -xzf "$archive" -C "$stage" --no-same-owner --no-same-permissions
-for f in index.html campaign.html version.json src/explore/main.js vendor/three.module.js; do [[ -s "$stage/$f" ]]; done
+for f in index.html legacy.html campaign.html version.json src/explore/main.js vendor/three.module.js downloads/longdao-windows-x86_64.zip downloads/longdao-linux-x86_64.tar.gz downloads/SHA256SUMS.txt screenshots/battle.png screenshots/campaign_return.png; do [[ -s "$stage/$f" ]]; done
 python3 - "$stage/version.json" "${tag#v}" "$commit" <<'PY'
 import json,sys
 with open(sys.argv[1],encoding='utf-8') as f: data=json.load(f)
@@ -70,8 +70,12 @@ if [[ -n "$stage" ]]; then rm -rf -- "$stage"; fi
 stage="$probe"
 curl --fail --silent --show-error --retry 2 --max-time 15 -H 'Cache-Control: no-cache' "${url}version.json?commit=$commit" -o "$probe"
 cmp -s "$release/version.json" "$probe"
-for f in index.html assets/logo.svg src/explore/main.js vendor/three.module.js; do
+for f in index.html legacy.html assets/logo.svg src/explore/main.js vendor/three.module.js downloads/SHA256SUMS.txt screenshots/battle.png screenshots/campaign_return.png; do
   curl --fail --silent --show-error --retry 2 --max-time 20 -H 'Cache-Control: no-cache' "${url}$f?commit=$commit" -o "$probe"
+  cmp -s "$release/$f" "$probe"
+done
+for f in downloads/longdao-windows-x86_64.zip downloads/longdao-linux-x86_64.tar.gz; do
+  curl --fail --silent --show-error --retry 2 --max-time 180 -H 'Cache-Control: no-cache' "${url}$f?commit=$commit" -o "$probe"
   cmp -s "$release/$f" "$probe"
 done
 echo "Deployed $tag ($commit) to $url"

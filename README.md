@@ -41,18 +41,18 @@
 
 ## 开发进度
 
-当前处于 **早期开发阶段**。v0.4.0 已建立首个 Godot 原生战役预览；v0.4.1 为品牌与发行入口更新，不新增战斗玩法。
+当前处于 **早期开发阶段**。v0.5.0 建炎战役技术预览连接原生战役、三维战场与战后结算；正式历史美术仍待制作。
 
 | 系统 | 当前进展 |
 | :--- | :--- |
 | 战役世界 | 1127年开局、8座示意城镇、行军及流寇遭遇 |
 | 经济与军队 | 粮食买卖、招募、委托、休整、伤亡与奖励结算 |
 | 存档 | 原生战役进度保存与读取 |
-| 即时战斗 | 网页原型已有步战、骑乘、基础敌我 AI；原生三维战场尚在开发 |
+| 即时战斗 | 原生三维步战、骑乘、敌我 AI、小队指挥及战役回写（测试资产） |
 | 美术与角色 | 新品牌徽记；正式骨骼角色、战马及历史场景资产待制作 |
 | 世界扩展 | 真实地图、兵种树、任务、外交、攻城和领地系统待开发 |
 
-Windows 与 Linux 战役预览可通过 [Releases](https://github.com/ZJY-HSBL/LONGDAO/releases) 下载；[在线试玩](https://longdao.haishengbulang.cn/) 提供独立的早期战斗原型。现阶段不是完整的开放世界成品。
+Windows 与 Linux 战役预览可通过 [Releases](https://github.com/ZJY-HSBL/LONGDAO/releases) 下载；[在线试玩](https://longdao.haishengbulang.cn/) 提供预览客户端下载及独立旧版战斗试玩。现阶段不是完整的开放世界成品。
 
 <p align="center"><strong>龙纛所至，山河未定。</strong></p>
 <p align="center"><sub>游戏设计 · <a href="docs/GAME_DESIGN.md">世界与系统</a>　/　<a href="docs/ROADMAP.md">开发路线</a>　/　<a href="docs/BUILD.md">构建说明</a></sub></p>

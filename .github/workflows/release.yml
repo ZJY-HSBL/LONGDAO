@@ -45,27 +45,69 @@ jobs:
           godot --headless --path native --quit-after 5 2>&1 | tee native-smoke.log
           grep -q LONGDAO_NATIVE_READY native-smoke.log
           ! grep -E 'SCRIPT ERROR|Parse Error' native-smoke.log
-      - name: Export native clients
+      - name: Revalidate integrated preview
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p native-build/windows native-build/linux
-          godot --headless --path native --export-release "Windows Desktop" "$PWD/native-build/windows/LONGDAO.exe"
-          godot --headless --path native --export-release "Linux" "$PWD/native-build/linux/LONGDAO.x86_64"
+          python3 lab/fetch_assets.py
+          cp native/core/campaign.gd lab/campaign_base.gd
+          for test in combat_test skirmish_test squad_test; do
+            godot --headless --path lab --script "res://$test.gd" 2>&1 | tee "$test.log"
+            if grep -E 'SCRIPT ERROR|Parse Error' "$test.log"; then exit 1; fi
+          done
+          grep -q COMBAT_TESTS_OK combat_test.log
+          grep -q SKIRMISH_TESTS_OK skirmish_test.log
+          grep -q SQUAD_TESTS_OK squad_test.log
+          timeout 90 godot --headless --path lab --script res://campaign_loop.gd -- --test 2>&1 | tee loop.log
+          grep -q CAMPAIGN_LOOP_OK loop.log
+          if grep -E 'SCRIPT ERROR|Parse Error' loop.log; then exit 1; fi
+      - name: Build and verify exportable preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/stage-preview.py
+          godot --headless --path preview-build --editor --import --quit 2>&1 | tee preview-import.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Failed to load script' preview-import.log; then exit 1; fi
+          mkdir -p native-build/windows native-build/linux dist/downloads dist/screenshots
+          godot --headless --path preview-build --export-release "Windows Desktop" "$PWD/native-build/windows/LONGDAO.exe"
+          godot --headless --path preview-build --export-release "Linux" "$PWD/native-build/linux/LONGDAO.x86_64"
           test -s native-build/windows/LONGDAO.exe
           test -s native-build/linux/LONGDAO.x86_64
           chmod +x native-build/linux/LONGDAO.x86_64
-          native-build/linux/LONGDAO.x86_64 --headless --quit-after 5 2>&1 | tee exported-smoke.log
-          grep -q LONGDAO_NATIVE_READY exported-smoke.log
-          ! grep -E 'SCRIPT ERROR|Parse Error' exported-smoke.log
+          timeout 90 native-build/linux/LONGDAO.x86_64 --headless -- --test 2>&1 | tee exported-smoke.log
+          grep -q LONGDAO_PREVIEW_READY exported-smoke.log
+          grep -q CAMPAIGN_LOOP_OK exported-smoke.log
+          if grep -E 'SCRIPT ERROR|Parse Error' exported-smoke.log; then exit 1; fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          LONGDAO_CAPTURE_DIR="$PWD/dist/screenshots" LIBGL_ALWAYS_SOFTWARE=1 timeout 90 xvfb-run -a native-build/linux/LONGDAO.x86_64 --resolution 1280x800 -- --test --capture 2>&1 | tee exported-render.log
+          grep -q CAMPAIGN_CAPTURE_OK exported-render.log
+          if grep -E 'SCRIPT ERROR|Parse Error' exported-render.log; then exit 1; fi
+          test -s dist/screenshots/battle.png
+          test -s dist/screenshots/campaign_return.png
           for platform in windows linux; do
             for f in LICENSE.txt COPYRIGHT.txt; do
               curl -fL --retry 3 "https://raw.githubusercontent.com/godotengine/godot/4.4.1-stable/$f" -o "native-build/$platform/Godot-$f"
             done
-            cp native/README.md "native-build/$platform/README.md"
+            cp docs/PREVIEW_README.md "native-build/$platform/README.md"
+            cp docs/THIRD_PARTY_PREVIEW.md "native-build/$platform/THIRD_PARTY.md"
+            cp lab/assets.json "native-build/$platform/assets.json"
           done
           (cd native-build/windows && zip -q -r ../../longdao-windows-x86_64.zip .)
           tar -czf longdao-linux-x86_64.tar.gz -C native-build/linux .
+          cp longdao-windows-x86_64.zip longdao-linux-x86_64.tar.gz dist/downloads/
+          (cd dist/downloads && sha256sum longdao-windows-x86_64.zip longdao-linux-x86_64.tar.gz > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview-acceptance
+          path: |
+            *test.log
+            loop.log
+            preview-import.log
+            exported-*.log
+            dist/screenshots/
+          if-no-files-found: warn
       - name: Package version
         id: version
         shell: bash
