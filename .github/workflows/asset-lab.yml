@@ -41,6 +41,16 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --path lab --rendering-method gl_compatibility --resolution 1280x720 --script res://inspect.gd -- --capture 2>&1 | tee lab/out/render.log
           grep -q ASSET_PREVIEW_CAPTURE_OK lab/out/render.log
           test -s lab/out/preview.png
+      - name: Test rider controller and capture actual scene
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path lab --script res://rider_demo.gd -- --test 2>&1 | tee lab/out/rider-test.log
+          grep -q RIDER_TESTS_OK lab/out/rider-test.log
+          if grep -E 'SCRIPT ERROR|Parse Error' lab/out/rider-test.log; then exit 1; fi
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --path lab --rendering-method gl_compatibility --resolution 1280x720 --script res://rider_demo.gd -- --test --capture 2>&1 | tee lab/out/rider-render.log
+          grep -q RIDER_CAPTURE_OK lab/out/rider-render.log
+          test -s lab/out/rider_preview.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:
