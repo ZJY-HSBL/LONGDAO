@@ -3,8 +3,7 @@ import {direction,move,nearest,turn,clamp} from './controller.js';
 import {buildScene,makePlayer} from './scene.js';
 const $=id=>document.getElementById(id);
 async function boot(){
- const local=new URLSearchParams(location.search).has('local');
- const T=await import(local?'../../node_modules/three/build/three.module.js':'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js');
+ const T=await import('../../vendor/three.module.js');
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(60,1,.1,180);
  const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;$('viewport').append(renderer.domElement);
  const helpers=buildScene(T,scene),player=makePlayer(T,scene,helpers);let pos={...SPAWN},yaw=0,pitch=.32,phase=0,active=null,messageUntil=0;
@@ -29,4 +28,4 @@ async function boot(){
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('loading').hidden=false;$('loadText').textContent='图形上下文丢失，请刷新页面。';});
  player.root.position.set(pos.x,0,pos.z);updateCamera();renderer.render(scene,camera);$('loading').hidden=true;document.documentElement.dataset.ready='true';requestAnimationFrame(frame);
 }
-boot().catch(e=>{console.error(e);$('loadText').textContent='三维场景载入失败。请检查 WebGL、网络，或按 README 使用本地 Three.js。';});
+boot().catch(e=>{console.error(e);$('loadText').textContent='三维场景载入失败。请检查 WebGL 支持，或按 README 构建并运行 dist 目录。';});

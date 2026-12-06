@@ -3,7 +3,7 @@
 <p align="center">宋代社会背景下的开放世界战争角色扮演沙盒<br>Browser-native medieval Chinese action RPG sandbox</p>
 <p align="center"><a href="https://github.com/ZJY-HSBL/LONGDAO/releases">Releases</a> · <a href="CHANGELOG.md">开发日志</a> · <a href="docs/ROADMAP.md">路线图</a></p>
 
-## v0.2.0 — 青溪初行
+## v0.2.1 — 生产部署基础
 
 LONGDAO 以骑马与砍杀式角色扮演、军队成长和即时战斗为目标。宋代提供社会、美术、装备与文化背景，而非强制复现 960–1279 年历史或以国家治理为核心。
 
@@ -12,15 +12,12 @@ LONGDAO 以骑马与砍杀式角色扮演、军队成长和即时战斗为目标
 ## 运行
 
 ```sh
-npx --yes serve .
-```
-
-打开服务器根地址。默认从 jsDelivr 加载固定版本 Three.js 0.160.1，须支持 WebGL 且可联网。若要离线运行，先安装依赖，再启动静态服务器，访问 `/?local=1`：
-
-```sh
 npm install
-npx --yes serve .
+npm run build
+npx --yes serve dist
 ```
+
+打开静态服务器地址。构建会将固定版本 Three.js 0.160.1 复制进 dist/vendor，游戏运行时不再依赖 CDN。也可直接解压 Release 的 longdao-site.tar.gz 并使用任意静态 HTTP 服务器。
 
 WASD/方向键移动、Shift 奔跑、拖动场景调整视角、E 交互，触屏使用屏幕按钮。纯 HTML/CSS/JS，无需后端。Node.js 22+ 运行 `npm test`（纯逻辑测试无需安装依赖）。
 
@@ -32,3 +29,7 @@ WASD/方向键移动、Shift 奔跑、拖动场景调整视角、E 交互，触�
 - `docs/releases/`：版本说明。每次更新 VERSION、CHANGELOG、Release Notes；Actions 测试成功后自动发布预发行版。
 
 旧版战略图的年代、道路、坐标及经济数值仍为玩法示意，不作为新版叙事设定。三维场景与旧版存档目前不互通。
+
+## 生产部署
+
+详见 [部署手册](docs/DEPLOYMENT.md)。CI 自动发布构建产物；只有配置专用 SSH 凭证、固定主机公钥并启用 LONGDAO_DEPLOY_ENABLED 后，才会部署到 Ubuntu/Nginx 并校验公开版本。未配置前部署作业跳过，不表示网站已经上线。

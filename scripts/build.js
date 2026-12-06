@@ -1,0 +1,14 @@
+import {cp,copyFile,mkdir,readFile,rm,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+const out=resolve('dist'), version=(await readFile('VERSION','utf8')).trim();
+const pkg=JSON.parse(await readFile('package.json','utf8'));
+if(!/^\d+\.\d+\.\d+$/.test(version)||version!==pkg.version)throw Error('Version mismatch');
+const commit=process.env.GITHUB_SHA||'local';
+if(commit!=='local'&&!/^[a-f0-9]{40}$/.test(commit))throw Error('Invalid commit');
+await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
+for(const f of ['index.html','campaign.html','assets','styles','src'])await cp(f,resolve(out,f),{recursive:true});
+await mkdir(resolve(out,'vendor'));
+await copyFile('node_modules/three/build/three.module.js',resolve(out,'vendor/three.module.js'));
+await copyFile('node_modules/three/LICENSE',resolve(out,'vendor/THREE-LICENSE.txt'));
+await writeFile(resolve(out,'version.json'),JSON.stringify({version,commit})+'\n');
+console.log('Built '+version+' ('+commit+') in dist/');

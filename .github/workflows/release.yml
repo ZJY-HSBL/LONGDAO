@@ -1,35 +1,98 @@
-name: Test and release
+name: Test, release and deploy
 on:
   push:
     branches: [main]
-    paths: [VERSION, 'src/**', 'tests/**', 'package.json', '.github/workflows/release.yml']
+    paths: [VERSION, 'src/**', 'tests/**', 'assets/**', 'styles/**', '*.html', 'package.json', 'scripts/**', '.github/workflows/release.yml']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: longdao-release
+  group: longdao-release-production
   cancel-in-progress: false
 jobs:
   release:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm test
-      - run: find src -name '*.js' -exec node --check {} \;
-      - name: Publish version
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Verify source
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm test
+          while IFS= read -r -d '' file; do node --check "$file"; done < <(find src scripts -name '*.js' -print0)
+          bash -n scripts/deploy.sh
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Build static site
+        run: npm run build
+      - name: Package version
+        id: version
         shell: bash
         run: |
           set -euo pipefail
           version="$(tr -d '\r\n' < VERSION)"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          tag="v$version"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Release $tag already exists; leaving it unchanged."
-            exit 0
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          tar -czf longdao-site.tar.gz -C dist .
+      - name: Publish version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            git fetch origin "refs/tags/$TAG"
+            [[ "$(git rev-parse 'FETCH_HEAD^{commit}')" == "$GITHUB_SHA" ]] || { echo 'Existing release belongs to another commit; increment VERSION.' >&2; exit 1; }
+            echo "Release $TAG already exists; not overwritten."
+          else
+            gh release create "$TAG" longdao-site.tar.gz --target "$GITHUB_SHA" --title "LONGDAO $TAG" --notes-file "docs/releases/$TAG.md" --prerelease
           fi
-          gh release create "$tag" --target "$GITHUB_SHA" --title "LONGDAO $tag" --notes-file "docs/releases/$tag.md" --prerelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: longdao-site
+          path: longdao-site.tar.gz
+          retention-days: 7
+  deploy:
+    needs: release
+    if: vars.LONGDAO_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: longdao-site
+      - name: Deploy and verify production
+        shell: bash
+        env:
+          SSH_HOST: ${{ secrets.LONGDAO_SSH_HOST }}
+          SSH_USER: ${{ secrets.LONGDAO_SSH_USER }}
+          SSH_KEY: ${{ secrets.LONGDAO_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.LONGDAO_SSH_KNOWN_HOSTS }}
+          PUBLIC_URL: ${{ vars.LONGDAO_PUBLIC_URL }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          : "${SSH_HOST:?missing host}" "${SSH_USER:?missing user}" "${SSH_KEY:?missing key}" "${SSH_KNOWN_HOSTS:?missing pinned host key}"
+          [[ "$SSH_HOST" =~ ^[a-zA-Z0-9.-]+$ && "$SSH_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]
+          [[ "$PUBLIC_URL" =~ ^https://[a-zA-Z0-9.-]+/longdao/$ ]]
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$GITHUB_SHA" =~ ^[a-f0-9]{40}$ ]]
+          umask 077
+          temp="$(mktemp -d)"
+          trap 'rm -rf "$temp"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$temp/key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$temp/known_hosts"
+          opts=(-i "$temp/key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$temp/known_hosts" -o ConnectTimeout=15)
+          target="$SSH_USER@$SSH_HOST"
+          archive="longdao-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar.gz"
+          scp "${opts[@]}" longdao-site.tar.gz "$target:$archive"
+          ssh "${opts[@]}" "$target" "bash -s -- '$TAG' '$GITHUB_SHA' '$archive' '$PUBLIC_URL'" < scripts/deploy.sh
