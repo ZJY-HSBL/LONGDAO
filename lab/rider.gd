@@ -50,7 +50,7 @@ func choose_clip(player: AnimationPlayer, moving: bool, fast: bool) -> String:
 	if player == null:
 		return ""
 	var choices: PackedStringArray = player.get_animation_list()
-	var keywords: Array[String] = ["run","gallop","trot","walk"] if fast else (["walk","trot","run"] if moving else ["idle","stand"])
+	var keywords: Array = ["run","gallop","trot","walk"] if fast else (["walk","trot","run"] if moving else ["idle","stand"])
 	for word in keywords:
 		for clip in choices:
 			if word in clip.to_lower():

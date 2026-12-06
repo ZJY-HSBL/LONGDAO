@@ -116,8 +116,9 @@ func run_checks():
 	await drive(160,1,0,true)
 	require(rider.global_position.z > -7.6,"wall collision")
 	require(rider.toggle_mount() and not rider.mounted,"dismount")
-	await drive(90,-1,0,false)
+	await drive(240,-1,0,false)
 	require(rider.active_human != "","human locomotion animation selected")
+	require(rider.global_position.distance_to(rider.horse_position) > 3.0,"walk beyond mount radius")
 	require(not rider.toggle_mount(),"out of range mount rejected")
 	require(rider.global_position.y > -0.1,"player remains above ground")
 	status.text = "LONGDAO / RIDER LAB\nTEST ASSETS ONLY · WALK / MOUNT / COLLISION"
