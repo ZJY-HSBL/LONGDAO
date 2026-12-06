@@ -51,6 +51,19 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --path lab --rendering-method gl_compatibility --resolution 1280x720 --script res://rider_demo.gd -- --test --capture 2>&1 | tee lab/out/rider-render.log
           grep -q RIDER_CAPTURE_OK lab/out/rider-render.log
           test -s lab/out/rider_preview.png
+      - name: Verify melee state and equipment socket scene
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path lab --script res://combat_test.gd 2>&1 | tee lab/out/combat-test.log
+          grep -q COMBAT_TESTS_OK lab/out/combat-test.log
+          if grep -E 'SCRIPT ERROR|Parse Error' lab/out/combat-test.log; then exit 1; fi
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --path lab --rendering-method gl_compatibility --resolution 1280x720 --script res://combat_demo.gd -- --test --capture 2>&1 | tee lab/out/combat-render.log
+          grep -q EQUIPMENT_SOCKET_OK lab/out/combat-render.log
+          grep -q COMBAT_SCENE_OK lab/out/combat-render.log
+          grep -q COMBAT_CAPTURE_OK lab/out/combat-render.log
+          if grep -E 'SCRIPT ERROR|Parse Error' lab/out/combat-render.log; then exit 1; fi
+          test -s lab/out/combat_preview.png
       - uses: actions/upload-artifact@v4
         if: always()
         with:

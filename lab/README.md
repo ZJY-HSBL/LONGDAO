@@ -5,3 +5,7 @@ This project is not a game release. Run `python3 lab/fetch_assets.py` at repo ro
 ## Rider experiment
 
 After fetching the assets, run `godot --path lab --script res://rider_demo.gd`. W/S move, A/D turn, Shift accelerates, E mounts/dismounts, right mouse drag adjusts heading/pitch. Automated checks: `godot --headless --path lab --script res://rider_demo.gd -- --test`. These are inspection assets, not Song-era game art; seated pose and mount animation are not implemented.
+
+## Melee and equipment lab
+
+Run `python3 lab/fetch_assets.py`, then `godot --path lab --script res://combat_demo.gd`. F/left click attacks, Q guards, G enables target guard, R resets. This isolated static-target demo uses temporary assets, approximate sector sweep hit rules and debug weapon motion; not production attack animation. Logic tests: `godot --headless --path lab --script res://combat_test.gd`.

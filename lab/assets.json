@@ -20,5 +20,27 @@
     "license": "CC0-1.0",
     "source": "https://quaternius.com/packs/ultimateanimatedanimals.html",
     "usage": "test only"
+  },
+  {
+    "id": "sword",
+    "file": "Sword.glb",
+    "git_blob": "d79773820a686fd56c9c76eb38aeca2706adcb75",
+    "bytes": 48384,
+    "url": "https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/medieval_weapons_pack/Sword.glb",
+    "author": "Quaternius; GLB conversion by quaternius-showcase",
+    "license": "CC0-1.0",
+    "source": "https://quaternius.com/packs/modularweapons.html",
+    "usage": "test only"
+  },
+  {
+    "id": "shield",
+    "file": "Shield_Round.glb",
+    "git_blob": "1b2884b6a6ada7a4519d58accf9d7bc720ef5c54",
+    "bytes": 60448,
+    "url": "https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/e47a86cdc6a7c57ea8c8e515602953da2e24c50e/public/glb/medieval_weapons_pack/Shield_Round.glb",
+    "author": "Quaternius; GLB conversion by quaternius-showcase",
+    "license": "CC0-1.0",
+    "source": "https://quaternius.com/packs/modularweapons.html",
+    "usage": "test only"
   }
 ]

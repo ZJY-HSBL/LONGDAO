@@ -24,10 +24,10 @@ for a in manifest:
     if kind != b"JSON" or 20+size > len(raw):
         raise ValueError("invalid JSON chunk")
     data = json.loads(raw[20:20+size])
-    if not data.get("skins") or not data.get("animations"):
+    if a["id"] in ("human", "horse") and (not data.get("skins") or not data.get("animations")):
         raise ValueError(f"missing skeleton or animation: {a['id']}")
     path.write_bytes(raw)
-    report.append({"id":a["id"],"sha256":hashlib.sha256(raw).hexdigest(),"meshes":len(data.get("meshes",[])),"skins":len(data["skins"]),"animation_clips":[x.get("name","") for x in data["animations"]],"license":a["license"]})
+    report.append({"id":a["id"],"sha256":hashlib.sha256(raw).hexdigest(),"meshes":len(data.get("meshes",[])),"skins":len(data.get("skins", [])),"animation_clips":[x.get("name","") for x in data.get("animations", [])],"license":a["license"],"nodes":[n.get("name","") for n in data.get("nodes",[])]})
 (root / "out").mkdir(exist_ok=True)
 (root / "out" / "glb_report.json").write_text(json.dumps(report, indent=2), encoding="utf8")
 print("GLB_VALIDATION_OK")
