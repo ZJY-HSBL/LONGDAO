@@ -1,9 +1,13 @@
 <p align="center"><img src="assets/logo.svg" width="96" alt="LONGDAO"></p>
 <h1 align="center">LONGDAO · 龍纛</h1>
-<p align="center">宋代社会背景下的开放世界战争角色扮演沙盒<br>Browser-native medieval Chinese action RPG sandbox</p>
+<p align="center">宋代社会背景下的开放世界战争角色扮演沙盒<br>Historical warfare & open-world action RPG · 1127</p>
 <p align="center"><a href="https://github.com/ZJY-HSBL/LONGDAO/releases">Releases</a> · <a href="CHANGELOG.md">开发日志</a> · <a href="docs/ROADMAP.md">路线图</a></p>
 
-## v0.3.0 — 青溪之围
+## 新开发方向：1127 · 建炎元年
+
+不再限定 HTML/CSS/JavaScript。优先评估正式游戏引擎、骨骼动画、真实比例角色和可合法再分发的三维素材；原生客户端为品质优先目标，浏览器试玩及现有部署继续保留。最低长期系统目标为《钢铁之躯2：新大陆》，长期品质参考《骑马与砍杀2》。详见 [产品与技术基线](docs/GAME_DESIGN.md)。目前新引擎尚未实现。
+
+## 已发布旧原型：v0.3.0 — 青溪之围
 
 LONGDAO 以骑马与砍杀式角色扮演、军队成长和即时战斗为目标。宋代提供社会、美术、装备与文化背景，而非强制复现 960–1279 年历史或以国家治理为核心。
 
