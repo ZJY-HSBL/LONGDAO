@@ -7,6 +7,11 @@ const Rider=preload("res://rider.gd")
 const Equip=preload("res://equipment.gd")
 const Battle=preload("res://skirmish.gd")
 const Visual=preload("res://visuals.gd")
+const Terrain=preload("res://terrain.gd")
+var health_bar: ProgressBar
+var stamina_bar: ProgressBar
+var battle_title: Label
+var order_label: Label
 var actor_anim: Array=[]
 var actor_clips: Array=[]
 var last_positions: Array=[]
@@ -58,36 +63,30 @@ func boot():
 	env.environment.background_mode=Environment.BG_SKY
 	var sky:=Sky.new()
 	var sky_mat:=ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color=Color("#657f96")
-	sky_mat.sky_horizon_color=Color("#ced1c0")
+	sky_mat.sky_top_color=Color("#52677a")
+	sky_mat.sky_horizon_color=Color("#b6b9aa")
 	sky_mat.ground_bottom_color=Color("#394638")
 	sky_mat.ground_horizon_color=Color("#b2bbac")
 	sky.sky_material=sky_mat
 	env.environment.sky=sky
 	env.environment.fog_enabled=true
-	env.environment.fog_light_color=Color("#bdc6b7")
-	env.environment.fog_density=0.011
+	env.environment.fog_light_color=Color("#9da99e")
+	env.environment.fog_density=0.007
 	env.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
 	env.environment.ambient_light_color=Color("#d5dfd3")
-	env.environment.ambient_light_energy=0.55
+	env.environment.ambient_light_energy=0.36
 	stage.add_child(env)
 	var sun:=DirectionalLight3D.new()
 	stage.add_child(sun)
-	sun.rotation_degrees=Vector3(-45,-35,0)
-	sun.light_energy=1.15
+	sun.rotation_degrees=Vector3(-32,-55,0)
+	sun.light_energy=0.82
 	sun.light_color=Color("#ffe6bd")
 	sun.shadow_enabled=true
-	block(Vector3(0,-0.25,0),Vector3(40,0.5,40),Color("#667455"),"park_dirt")
-	var outside:=MeshInstance3D.new()
-	var outside_mesh:=PlaneMesh.new()
-	outside_mesh.size=Vector2(140,140)
-	outside.mesh=outside_mesh
-	outside.position.y=-0.04
-	outside.material_override=Visual.material("withered_grass",2.7)
-	stage.add_child(outside)
+	stage.add_child(Terrain.landscape())
+	Terrain.collision_box(stage,Vector3(0,-0.25,0),Vector3(70,0.5,70))
 	for side in [-1,1]:
-		block(Vector3(side*19.5,0.65,0),Vector3(0.5,1.3,40),Color("#827461"),"rock_wall_02")
-		block(Vector3(0,0.65,side*19.5),Vector3(39,1.3,0.5),Color("#827461"),"rock_wall_02")
+		Terrain.collision_box(stage,Vector3(side*34.5,2,0),Vector3(0.5,4,70))
+		Terrain.collision_box(stage,Vector3(0,2,side*34.5),Vector3(70,4,0.5))
 	var human:=Equip.load_model("res://assets/KnightCharacter.glb")
 	var horse:=Equip.load_model("res://assets/Horse.glb")
 	if human==null or horse==null:
@@ -148,13 +147,7 @@ func boot():
 	rider.init_assets(human,horse,cam)
 	overlay=CanvasLayer.new()
 	add_child(overlay)
-	label=Label.new()
-	label.position=Vector2(20,20)
-	label.add_theme_font_size_override("font_size",20)
-	label.add_theme_color_override("font_shadow_color",Color.BLACK)
-	label.add_theme_constant_override("shadow_offset_x",2)
-	label.add_theme_constant_override("shadow_offset_y",2)
-	overlay.add_child(label)
+	build_hud()
 	ready_for_play=true
 	refresh_visuals()
 	print("PREVIEW_ART_READY")
@@ -213,7 +206,13 @@ func refresh_visuals():
 		rider.attack_animation_lock=true
 	else:
 		rider.attack_animation_lock=false
-	label.text="龍纛 · 1127  /  战阵\nW/S 行进 · A/D 转向 · E 骑乘 · F/左键 攻击 · Q 格挡 · 1/2/3 指挥\n气血 %d  |  气力 %d  |  敌军 %d  |  %s  |  %s\n%s  |  友军 %d  |  %s" % [battle.player.hp,battle.player.stamina,battle.living(),"mounted" if rider.mounted else "foot",battle.result,battle.last_event,battle.friendly_living(),battle.order]
+	health_bar.value=battle.player.hp
+	stamina_bar.value=battle.player.stamina
+	battle_title.text="敌军 %d   /   部曲 %d" % [battle.living(),battle.friendly_living()]
+	var commands: Dictionary={"follow":"跟随","hold":"坚守","charge":"冲锋"}
+	order_label.text="军令  ·  "+str(commands.get(battle.order,"跟随"))+"     "+("骑乘" if rider.mounted else "步战")
+	label.text="W/S 行进   A/D 转向   E 骑乘   F 攻击   Q 格挡\n1 跟随   2 坚守   3 冲锋   Esc 撤退"
+
 
 
 func attack_clip(anim: AnimationPlayer) -> String:
@@ -245,27 +244,66 @@ func populate_landscape():
 		push_error("Missing tree model")
 		return
 	template=Visual.fit(template,6.0)
-	for i in range(28):
-		var angle:=float(i)*TAU/28.0
-		var radius:=rng.randf_range(27,52)
+	for i in range(76):
+		var x:=rng.randf_range(-97,97)
+		var z:=rng.randf_range(-97,97)
+		if maxf(absf(x),absf(z))<39 or absf(x-2.4*sin(z*0.065))<5:
+			continue
 		var tree:=template.duplicate() as Node3D
 		stage.add_child(tree)
-		tree.position=Vector3(cos(angle)*radius,-0.04,sin(angle)*radius)
+		tree.position=Vector3(x,Terrain.battlefield_height(x,z),z)
 		tree.rotation.y=rng.randf_range(0,TAU)
-		tree.scale=Vector3.ONE*rng.randf_range(0.72,1.35)
+		tree.scale=Vector3.ONE*rng.randf_range(0.65,1.5)
 	template.free()
-	for x in [-16.0,16.0]:
-		for z in [-16.0,16.0]:
-			block(Vector3(x,1.5,z),Vector3(0.35,3.0,0.35),Color("#685039"),"brown_planks_07")
-			var flag:=MeshInstance3D.new()
-			var plane:=PlaneMesh.new()
-			plane.size=Vector2(1.0,1.45)
-			flag.mesh=plane
-			flag.rotation_degrees=Vector3(90,0,0)
-			flag.position=Vector3(x+0.55,2.15,z)
-			var cloth:=StandardMaterial3D.new()
-			cloth.albedo_color=Color("#723b32")
-			cloth.cull_mode=BaseMaterial3D.CULL_DISABLED
-			cloth.roughness=1.0
-			flag.material_override=cloth
-			stage.add_child(flag)
+
+func hud_panel(at: Vector2) -> VBoxContainer:
+	var panel:=PanelContainer.new()
+	overlay.add_child(panel)
+	panel.position=at
+	var box:=StyleBoxFlat.new()
+	box.bg_color=Color(0.055,0.075,0.065,0.86)
+	box.border_color=Color("#a08b61")
+	box.set_border_width_all(1)
+	box.content_margin_left=16
+	box.content_margin_right=16
+	box.content_margin_top=11
+	box.content_margin_bottom=11
+	panel.add_theme_stylebox_override("panel",box)
+	panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var v:=VBoxContainer.new()
+	v.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	panel.add_child(v)
+	return v
+
+func hud_label(parent: Node, value: String, px: int, color: Color) -> Label:
+	var l:=Label.new()
+	l.text=value
+	l.add_theme_color_override("font_color",color)
+	l.add_theme_font_size_override("font_size",px)
+	parent.add_child(l)
+	return l
+
+func meter(parent: Node,color: Color) -> ProgressBar:
+	var bar:=ProgressBar.new()
+	bar.custom_minimum_size=Vector2(220,8)
+	bar.show_percentage=false
+	var bg:=StyleBoxFlat.new()
+	bg.bg_color=Color("#282c28")
+	var fill:=StyleBoxFlat.new()
+	fill.bg_color=color
+	bar.add_theme_stylebox_override("background",bg)
+	bar.add_theme_stylebox_override("fill",fill)
+	parent.add_child(bar)
+	return bar
+
+func build_hud():
+	var v:=hud_panel(Vector2(22,22))
+	hud_label(v,"龍纛  /  建炎元年",16,Color("#d7c298"))
+	battle_title=hud_label(v,"",23,Color("#f1e7cc"))
+	order_label=hud_label(v,"",15,Color("#c5b99d"))
+	var info:=hud_panel(Vector2(22, maxf(20.0,get_viewport().get_visible_rect().size.y-160.0)))
+	hud_label(info,"气血",13,Color("#d1c3a9"))
+	health_bar=meter(info,Color("#a24939"))
+	hud_label(info,"气力",13,Color("#d1c3a9"))
+	stamina_bar=meter(info,Color("#b19a62"))
+	label=hud_label(info,"",13,Color("#e4dac5"))

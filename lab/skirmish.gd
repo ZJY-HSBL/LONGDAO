@@ -130,8 +130,8 @@ func step(delta: float, pos: Vector3, heading: float, mounted: bool, speed: floa
 				var dir:=diff.normalized() if d>0.001 else Vector3.RIGHT
 				a["position"]-=dir*(0.7-d)*0.5
 				b["position"]+=dir*(0.7-d)*0.5
-		a["position"].x=clampf(a["position"].x,-18.9,18.9)
-		a["position"].z=clampf(a["position"].z,-18.9,18.9)
+		a["position"].x=clampf(a["position"].x,-33.9,33.9)
+		a["position"].z=clampf(a["position"].z,-33.9,33.9)
 	if player.hp<=0.0:
 		result="defeat"
 	elif living()==0:

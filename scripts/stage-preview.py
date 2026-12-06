@@ -4,7 +4,7 @@ dest=root/"preview-build"
 if dest.exists():
     shutil.rmtree(dest)
 dest.mkdir()
-for name in ["battle_scene.gd","rider.gd","equipment.gd","combat.gd","skirmish.gd","campaign_bridge.gd","visuals.gd"]:
+for name in ["battle_scene.gd","rider.gd","equipment.gd","combat.gd","skirmish.gd","campaign_bridge.gd","visuals.gd","terrain.gd","world_atlas.gd"]:
     shutil.copyfile(root/"lab"/name,dest/name)
 shutil.copyfile(root/"native/core/campaign.gd",dest/"campaign_base.gd")
 shutil.copyfile(root/"native/ui/atlas.gd",dest/"atlas.gd")
@@ -45,7 +45,7 @@ s=s.replace('CAMPAIGN LAB','CAMPAIGN PREVIEW').replace('战役与三维战场联
 (dest/"project.godot").write_text('''config_version=5
 [application]
 config/name="LONGDAO - 1127 Preview"
-config/version="0.6.0"
+config/version="0.7.0"
 config/icon="res://assets/logo.svg"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")

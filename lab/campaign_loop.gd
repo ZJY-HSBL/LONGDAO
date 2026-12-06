@@ -2,7 +2,7 @@ extends SceneTree
 const World=preload("res://campaign_base.gd")
 const Bridge=preload("res://campaign_bridge.gd")
 const Arena=preload("res://battle_scene.gd")
-const Atlas=preload("res://atlas.gd")
+const Atlas=preload("res://world_atlas.gd")
 var atlas
 const SAVE="user://longdao_lab_campaign.json"
 var world=World.new()
@@ -39,10 +39,11 @@ func add_button(parent: Node, id: String, value: String, action: Callable):
 func boot():
 	testing="--test" in OS.get_cmdline_user_args()
 	shell=Control.new()
+	shell.theme=campaign_theme()
 	root.add_child(shell)
 	shell.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var background:=ColorRect.new()
-	background.color=Color("#17231f")
+	background.color=Color("#111b17")
 	shell.add_child(background)
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var margin:=MarginContainer.new()
@@ -53,16 +54,18 @@ func boot():
 	var column:=VBoxContainer.new()
 	column.add_theme_constant_override("separation",12)
 	margin.add_child(column)
-	add_label(column,"龍纛  /  LONGDAO  ·  1127",32)
-	add_label(column,"建炎元年  ·  山河未定",16)
+	var heading:=add_label(column,"龍纛   /   LONGDAO",32)
+	heading.add_theme_color_override("font_color",Color("#d9c092"))
+	add_label(column,"建炎元年  /  1127    ·    山河未定",15)
 	stats=add_label(column,"",18)
 	var body:=HBoxContainer.new()
 	body.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation",20)
 	column.add_child(body)
 	var actions:=VBoxContainer.new()
-	actions.custom_minimum_size.x=260
+	actions.custom_minimum_size.x=205
 	body.add_child(actions)
+	add_label(actions,"行营 · 城镇",20)
 	town_picker=OptionButton.new()
 	actions.add_child(town_picker)
 	towns=world.TOWNS.keys()
@@ -71,6 +74,8 @@ func boot():
 	add_button(actions,"travel","行军",func(): action(world.travel(towns[town_picker.selected])))
 	add_button(actions,"recruit","招募乡勇",func(): action(world.recruit()))
 	add_button(actions,"buy","购买军粮",func(): action(world.buy_food()))
+	add_button(actions,"sell","出售军粮",func(): action(world.sell_food()))
+	add_button(actions,"rest","客栈休整",func(): action(world.rest()))
 	add_button(actions,"work","城镇委托",func(): action(world.work()))
 	add_button(actions,"fight","亲临战阵",enter_battle)
 	add_button(actions,"avoid","避战",func(): action(world.resolve_encounter(false)))
@@ -82,16 +87,36 @@ func boot():
 	atlas.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	atlas.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	body.add_child(atlas)
-	atlas.town_selected.connect(func(id): town_picker.select(towns.find(id)); atlas.selected=id; atlas.queue_redraw())
-	town_picker.item_selected.connect(func(i): atlas.selected=towns[i]; atlas.queue_redraw())
+	atlas.town_selected.connect(func(id): town_picker.select(towns.find(id)); atlas.selected=id; atlas.refresh_map())
+	town_picker.item_selected.connect(func(i): atlas.selected=towns[i]; atlas.refresh_map())
 	diary=add_label(body,"",15)
-	diary.custom_minimum_size.x=230
+	diary.custom_minimum_size.x=185
 	diary.size_flags_horizontal=Control.SIZE_FILL
 	diary.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	add_label(column,"地图：左键城镇 · 右键旋转 · 中键平移 · 滚轮缩放    |    金环：驻地    赤标：敌军",14)
 	notice=add_label(column,"",16)
 	refresh()
 	if testing:
 		await integration_test()
+
+func campaign_theme() -> Theme:
+	var t:=Theme.new()
+	t.default_font_size=16
+	t.set_color("font_color","Label",Color("#e1d6bf"))
+	for type in ["Button","OptionButton"]:
+		for state in ["normal","hover","pressed","disabled"]:
+			var box:=StyleBoxFlat.new()
+			box.bg_color=Color("#23322a") if state=="normal" else Color("#3d4b37") if state=="hover" else Color("#66583b") if state=="pressed" else Color("#202721")
+			box.border_color=Color("#806e4e") if state!="disabled" else Color("#46483d")
+			box.set_border_width_all(1)
+			box.content_margin_left=12
+			box.content_margin_right=12
+			box.content_margin_top=7
+			box.content_margin_bottom=7
+			t.set_stylebox(state,type,box)
+		t.set_color("font_color",type,Color("#e5d6b5"))
+		t.set_color("font_disabled_color",type,Color("#818579"))
+	return t
 
 func action(ok: bool):
 	notice.text="已执行" if ok else "当前无法执行"
@@ -99,10 +124,10 @@ func action(ok: bool):
 
 func refresh():
 	if atlas!=null:
-		atlas.queue_redraw()
+		atlas.refresh_map()
 	stats.text="第%d日 · %s | 钱 %d | 粮 %d | 部曲 %d | 士气 %d | 声望 %d" % [world.day+1,world.TOWNS[world.location]["name"],world.gold,world.food,world.troops,world.morale,world.renown]
 	var encounter: bool=world.encounter>=0
-	for id in ["travel","recruit","buy","work"]:
+	for id in ["travel","recruit","buy","sell","rest","work"]:
 		controls[id].disabled=encounter
 	controls["fight"].disabled=not encounter
 	controls["avoid"].disabled=not encounter
@@ -179,6 +204,12 @@ func load_world():
 
 func integration_test():
 	# Deterministic fixture creates an encounter; scene then executes its real mounted hit.
+	atlas.choose("jiankang")
+	if towns[town_picker.selected]!="jiankang" or atlas.markers.size()!=world.TOWNS.size():
+		push_error("3D atlas selection failed")
+		quit(1)
+		return
+	print("ATLAS_SELECTION_OK")
 	world.location="bian"
 	world.check_encounter()
 	refresh()
