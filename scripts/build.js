@@ -6,7 +6,7 @@ if(!/^\d+\.\d+\.\d+$/.test(version)||version!==pkg.version)throw Error('Version 
 const commit=process.env.GITHUB_SHA||'local';
 if(commit!=='local'&&!/^[a-f0-9]{40}$/.test(commit))throw Error('Invalid commit');
 await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
-for(const f of ['index.html','campaign.html','assets','styles','src'])await cp(f,resolve(out,f),{recursive:true});
+for(const f of ['index.html','campaign.html','village.html','assets','styles','src'])await cp(f,resolve(out,f),{recursive:true});
 await mkdir(resolve(out,'vendor'));
 await copyFile('node_modules/three/build/three.module.js',resolve(out,'vendor/three.module.js'));
 await copyFile('node_modules/three/LICENSE',resolve(out,'vendor/THREE-LICENSE.txt'));
