@@ -70,7 +70,7 @@ if [[ -n "$stage" ]]; then rm -rf -- "$stage"; fi
 stage="$probe"
 curl --fail --silent --show-error --retry 2 --max-time 15 -H 'Cache-Control: no-cache' "${url}version.json?commit=$commit" -o "$probe"
 cmp -s "$release/version.json" "$probe"
-for f in index.html src/explore/main.js vendor/three.module.js; do
+for f in index.html assets/logo.svg src/explore/main.js vendor/three.module.js; do
   curl --fail --silent --show-error --retry 2 --max-time 20 -H 'Cache-Control: no-cache' "${url}$f?commit=$commit" -o "$probe"
   cmp -s "$release/$f" "$probe"
 done

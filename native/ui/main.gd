@@ -103,7 +103,7 @@ func _ready():
 		run_action(ok,"没有有效存档")
 	)
 	status = label(footer,"",14)
-	label(root,"开发构建 0.4.0  |  城镇归属、地形、数值为测试示意；战斗目前仅自动结算。",12,Color("#a6aa98"))
+	label(root,"开发构建 0.4.1  |  城镇归属、地形、数值为测试示意；战斗目前仅自动结算。",12,Color("#a6aa98"))
 	refresh()
 	print("LONGDAO_NATIVE_READY")
 

@@ -1,45 +1,58 @@
-<p align="center"><img src="assets/logo.svg" width="96" alt="LONGDAO"></p>
+<p align="center"><img src="assets/logo.svg" width="144" alt="LONGDAO 龙纛徽记"></p>
+
 <h1 align="center">LONGDAO · 龍纛</h1>
-<p align="center">宋代社会背景下的开放世界战争角色扮演沙盒<br>Historical warfare & open-world action RPG · 1127</p>
-<p align="center"><a href="https://github.com/ZJY-HSBL/LONGDAO/releases">Releases</a> · <a href="CHANGELOG.md">开发日志</a> · <a href="docs/ROADMAP.md">路线图</a></p>
 
-## 新开发方向：1127 · 建炎元年
+<p align="center"><strong>建炎元年 · 公元1127年</strong><br>一款以两宋之际为背景的开放世界冷兵器战争角色扮演游戏。</p>
 
-不再限定 HTML/CSS/JavaScript。优先评估正式游戏引擎、骨骼动画、真实比例角色和可合法再分发的三维素材；原生客户端为品质优先目标，浏览器试玩及现有部署继续保留。最低长期系统目标为《钢铁之躯2：新大陆》，长期品质参考《骑马与砍杀2》。详见 [产品与技术基线](docs/GAME_DESIGN.md)。新建独立 Godot 原生战役预览；尚无新引擎即时战斗。
+<p align="center"><em>天下非一人之天下，山河未定，皆可为局中人。</em></p>
 
-## 已发布旧原型：v0.3.0 — 青溪之围
+<p align="center">
+  <a href="https://longdao.haishengbulang.cn/">官方网站 / 在线试玩</a> ·
+  <a href="https://github.com/ZJY-HSBL/LONGDAO/releases">游戏下载</a> ·
+  <a href="CHANGELOG.md">版本记录</a> ·
+  <a href="docs/devlog/">开发日志</a>
+</p>
 
-LONGDAO 以骑马与砍杀式角色扮演、军队成长和即时战斗为目标。宋代提供社会、美术、装备与文化背景，而非强制复现 960–1279 年历史或以国家治理为核心。
+---
 
-默认入口为可重复游玩的青溪渡口战斗原型：第三人称近战、马匹上下马、敌我 AI、跟随/坚守/冲锋、胜负结算、招募与兵刃升级及本地进度。旧三维小镇保留在 village.html，战略原型保留于 campaign.html。美术为原创程序化风格化几何，非严格历史复原。
+## 山河未定
 
-## 运行
+公元1127年，靖康之变，汴京失守，二帝北狩。赵构于应天府即位，改元建炎，大宋的命运悬于一线。
 
-```sh
-npm install
-npm run build
-npx --yes serve dist
-```
+黄河以北，金军铁骑纵横，州县易主；江淮之间，勤王之师、溃兵、义军与地方豪强各据一方。旧日繁盛的市井仍有商贾往来，然而沿途驿道不再安稳，流民携家南迁，粮价随军情涨落。西夏雄踞西陲，草原诸部逐水草而居，南方诸地亦在乱世中寻求自己的生路。
 
-打开静态服务器地址。构建会将固定版本 Three.js 0.160.1 复制进 dist/vendor，游戏运行时不再依赖 CDN。也可直接解压 Release 的 longdao-site.tar.gz 并使用任意静态 HTTP 服务器。
+庙堂之上，守与战的争论未休；庙堂之外，无数无名之人正被时代裹挟。有人投军报国，有人逐利远行，有人聚众自保，有人以一柄刀、一匹马，求取乱世中的一席之地。
 
-WASD/方向键移动、Shift 加速、鼠标左键/F 挥刀、右键/Q 格挡、E 上下马、1/2/3 指挥；右键拖动视角，触屏使用屏幕按键及拖动视角。纯 HTML/CSS/JS，无需后端。Node.js 22+ 运行 `npm test`（纯逻辑测试无需安装依赖）。
+**你并非天命所归的帝王，也不是史书注定的英雄。** 你可以是一名离乡的少年、一介商旅、一名失散的军士，或一个尚无人知晓的将领。从最初的一支小队开始，招募部曲、走访城镇、积攒财富、赢得声望。你可以效忠一国、保境安民，也可以自立门户，与群雄争夺天下。
 
-## 架构
+历史决定故事从何处开始，却不规定它将如何结束。
 
-- `src/explore/`：三维探索控制器、场景几何、虚构城镇数据、渲染和输入。
-- `src/world.js` / `src/scenario.js` / `src/main.js`：保留的战略原型逻辑。
-- `tests/`：移动、碰撞、交互及既有战略逻辑测试。
-- `docs/releases/`：版本说明。每次更新 VERSION、CHANGELOG、Release Notes；Actions 测试成功后自动发布预发行版。
+## 游戏玩法
 
-旧版战略图的年代、道路、坐标及经济数值仍为玩法示意，不作为新版叙事设定。三维场景与旧版存档目前不互通。
+《龙纛》以角色成长与自由征战为核心，将开放世界探索、即时冷兵器战斗与军队经营融为一体。
 
-## 生产部署
+- **行走天下** — 往来城池、乡村、关隘与港口，在不同势力之间求取生机。
+- **亲临战阵** — 策马冲锋、持刀步战、张弓引弩，在战场上亲自指挥麾下部曲。
+- **招兵买马** — 招募、训练、编组军队，以装备、军粮、军饷和士气维系一支真正的武装。
+- **乱世谋生** — 经商、运粮、接受委托、剿匪与征战，在动态世界中积累财富和声望。
+- **问鼎山河** — 效忠、授官、攻城、封地乃至自立；每一次抉择都可能改变势力格局。
 
-采用独立子域名 HTTPS 根路径，详见 [部署手册](docs/DEPLOYMENT.md)。CI 自动发布构建产物；只有配置专用 SSH 凭证、固定主机公钥并启用 LONGDAO_DEPLOY_ENABLED 后，才会部署到 Ubuntu/Nginx 并校验公开版本。未配置前部署作业跳过，不表示网站已经上线。
+以上是游戏的完整设计方向，尚未全部实现。
 
-在线试玩：https://longdao.haishengbulang.cn/ 。战斗为有限场景原型，不是无缝开放世界。
+## 开发进度
 
-## v0.4.0 · 1127 原生战役预览
+当前处于 **早期开发阶段**。v0.4.0 已建立首个 Godot 原生战役预览；v0.4.1 为品牌与发行入口更新，不新增战斗玩法。
 
-Godot 4.4.1 / GDScript 工程位于 `native/`。打开 project.godot，或下载 [Release](https://github.com/ZJY-HSBL/LONGDAO/releases/tag/v0.4.0) 的 Windows/Linux 构建（仅在 CI 成功发布后可用）。支持城镇行军、粮食交易、招募、委托、遭遇自动结算及独立存档。仍是二维战役测试，不是新三维游戏。详见 [DEV-0001](docs/devlog/DEV-0001.md)。
+| 系统 | 当前进展 |
+| :--- | :--- |
+| 战役世界 | 1127年开局、8座示意城镇、行军及流寇遭遇 |
+| 经济与军队 | 粮食买卖、招募、委托、休整、伤亡与奖励结算 |
+| 存档 | 原生战役进度保存与读取 |
+| 即时战斗 | 网页原型已有步战、骑乘、基础敌我 AI；原生三维战场尚在开发 |
+| 美术与角色 | 新品牌徽记；正式骨骼角色、战马及历史场景资产待制作 |
+| 世界扩展 | 真实地图、兵种树、任务、外交、攻城和领地系统待开发 |
+
+Windows 与 Linux 战役预览可通过 [Releases](https://github.com/ZJY-HSBL/LONGDAO/releases) 下载；[在线试玩](https://longdao.haishengbulang.cn/) 提供独立的早期战斗原型。现阶段不是完整的开放世界成品。
+
+<p align="center"><strong>龙纛所至，山河未定。</strong></p>
+<p align="center"><sub>游戏设计 · <a href="docs/GAME_DESIGN.md">世界与系统</a>　/　<a href="docs/ROADMAP.md">开发路线</a>　/　<a href="docs/BUILD.md">构建说明</a></sub></p>

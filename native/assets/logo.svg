@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+<title id="title">LONGDAO · Dragon and spear emblem</title>
+<defs>
+  <linearGradient id="bronze" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f4dfaa"/><stop offset=".42" stop-color="#c6a16a"/><stop offset="1" stop-color="#94683c"/></linearGradient>
+  <radialGradient id="ink"><stop stop-color="#303a35"/><stop offset="1" stop-color="#141c1a"/></radialGradient>
+</defs>
+<!-- A compact, carved-metal seal. All mark geometry is vector; no system font dependency. -->
+<path d="M128 7 218 38 249 128 218 218 128 249 38 218 7 128 38 38Z" fill="url(#ink)" stroke="#9e7b4b" stroke-width="2"/>
+<path d="M128 17 211 45 239 128 211 211 128 239 45 211 17 128 45 45Z" fill="none" stroke="#c4a475" stroke-opacity=".7" stroke-width="1.4"/>
+<path d="M128 23 207 50 233 128 207 207 128 233 49 207 23 128 49 50Z" fill="none" stroke="#776343" stroke-width=".7"/>
+<g fill="url(#bronze)">
+  <!-- Spear: a long, narrow, leaf-shaped blade forms the vertical axis. -->
+  <path d="M128 33 140 59 133 78 132 192 128 222 124 192 123 78 116 59Z"/>
+  <path d="M117 77h22l-3 6h-16z"/>
+  <!-- The dragon coils around the weapon, its long body cut into an S silhouette. -->
+  <path d="M162 75c-26-19-61-13-78 8-16 20-9 42 14 53l43 20c12 6 14 14 7 23-9 11-29 16-46 9-14-5-23-17-23-31-12 12-14 29-4 43 15 20 44 26 69 15 30-13 41-37 27-57-7-11-18-18-33-25l-29-14c-14-6-17-16-8-26 10-12 26-13 42-6l8 4z"/>
+  <!-- Mane and head, looking east: horns, brow, muzzle and open lower jaw. -->
+  <path d="M137 78 148 65 141 47 158 59 171 54 171 37 181 54 191 59 205 57 216 66 202 72 211 78 204 83 187 82 181 90 194 97 211 92 205 106 185 109 166 100 151 96 139 105 145 90 128 92Z"/>
+  <path d="m174 103 7 16-12-6-7 8-3-18z"/>
+  <path d="M97 81 78 78 66 91 80 88 68 106 84 101z"/>
+  <path d="M78 119 59 126 69 132 57 144 76 139 91 147 89 134Z"/>
+  <path d="M163 154 184 146 196 152 181 159 194 169 180 167 169 178Z"/>
+  <path d="M109 201 91 214 69 211 86 221 107 220 125 211Z"/>
+</g>
+<!-- Inset engraving lines give separation at small and large sizes. -->
+<g fill="none" stroke="#282b23" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M163 73 173 66 185 68 192 73"/>
+  <path d="M185 83 196 84"/>
+  <path d="M164 83c-21-14-47-13-64 0-19 15-20 31-3 44l48 24c24 13 21 35-3 48-19 10-41 7-53-5"/>
+  <path d="M96 101l11 9m-9 8 12 8m9 1-2 12m17-5-3 12m17-5-2 13m12 1-10 10m10 4-12 4m1 9-14-3m0 12-10-8m-6 12-6-10"/>
+</g>
+<path d="m183 73 5-1-2 4-5 1Z" fill="#842f26"/>
+<path d="M128 9 138 19 128 29 118 19Z" fill="#9b382b" stroke="#c9a56d" stroke-width="1"/>
+<path d="M128 227 138 237 128 247 118 237Z" fill="#9b382b" stroke="#c9a56d" stroke-width="1"/>
+</svg>
